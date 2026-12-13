@@ -1,75 +1,299 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#12345a"><link rel="manifest" href="manifest.json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12345a">
 <title>Asa & Carrière Madagascar</title>
 <style>
 :root{--navy:#12345a;--blue:#2463a6;--bg:#f3f6fa;--line:#dce4ee;--muted:#64748b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Arial,sans-serif;color:#172536}
-header{background:var(--navy);color:white;padding:22px 18px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:#d5e3f4;font-size:13px}
-main{max-width:920px;margin:18px auto;padding:0 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-button,.tab{border:0;border-radius:9px;padding:11px 14px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
-.tab{background:white;color:var(--navy);border:1px solid var(--line)}.tab.active{background:var(--navy);color:white}
-.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:14px;box-shadow:0 2px 8px #17395a0b}
-h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}input,textarea,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}
-textarea{min-height:90px;resize:vertical}.field{margin-bottom:12px}.hint{font-size:12px;color:var(--muted);line-height:1.5}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.secondary{background:#e8eef6;color:var(--navy)}.danger{background:#a52c37}.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:12px;font-weight:bold;background:#edf2f7}
-.status.good{background:#e3f5e9;color:#17643a}.status.check{background:#fff4d9;color:#805600}.status.no{background:#fde8e8;color:#9b2525}
-.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border-top:0}.item strong{display:block;margin-bottom:5px}
-.hidden{display:none}.notice{padding:11px;border-radius:9px;background:#fff8e6;color:#73520b;font-size:13px;line-height:1.5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px Arial,sans-serif;color:#172536}
+header{background:var(--navy);color:white;padding:22px 18px}
+header h1{font-size:21px;margin:0 0 5px}
+header p{margin:0;color:#d5e3f4;font-size:13px}
+main{max-width:920px;margin:18px auto;padding:0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
+.tab{background:white;color:var(--navy);border:1px solid var(--line)}
+.tab.active{background:var(--navy);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+input,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}
+textarea{min-height:90px;resize:vertical}
+.field{margin-bottom:12px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.secondary{background:#e8eef6;color:var(--navy)}
+.danger{background:#a52c37}
+.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:12px;font-weight:bold;background:#fff4d9;color:#805600}
+.status.good{background:#e3f5e9;color:#17643a}
+.status.no{background:#fde8e8;color:#9b2525}
+.item{border-top:1px solid var(--line);padding:13px 0}
+.item:first-child{border-top:0}
+.item strong{display:block;margin-bottom:5px}
+.hidden{display:none}
+.notice{padding:11px;border-radius:9px;background:#fff8e6;color:#73520b;font-size:13px;line-height:1.5}
+.result{background:#edf5ff;padding:12px;border-radius:9px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+button:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
-<header><h1>Asa & Carrière Madagascar</h1><p>Gestion des candidatures · Espace administrateur personnel</p></header>
+<header>
+<h1>Asa & Carrière Madagascar</h1>
+<p>Gestion des candidatures · Espace administrateur personnel</p>
+</header>
+
 <main>
-<div class="notice">Prototype local : les données sont enregistrées sur cet appareil uniquement. Aucun CV n'est envoyé automatiquement. Vérifiez chaque analyse avant toute transmission.</div>
-<div class="tabs" style="margin-top:14px">
-<button class="tab active" data-tab="add">＋ Ajouter un CV</button><button class="tab" data-tab="list">Candidatures</button><button class="tab" data-tab="criteria">Critères du poste</button>
+<div class="notice">
+Version de test : les CV sélectionnés sont transmis à notre serveur pour extraction du texte. N'utilisez pas encore de CV réels contenant des données personnelles sensibles.
 </div>
+
+<div class="tabs" style="margin-top:14px">
+<button class="tab active" data-tab="add">＋ Ajouter un CV</button>
+<button class="tab" data-tab="list">Candidatures</button>
+<button class="tab" data-tab="criteria">Critères du poste</button>
+</div>
+
 <section id="add" class="panel">
 <h2>Nouvelle candidature</h2>
 <form id="candidateForm">
 <div class="grid">
-<div class="field"><label for="name">Nom et prénom *</label><input id="name" required placeholder="Nom du candidat"></div>
-<div class="field"><label for="email">Email du candidat</label><input id="email" type="email" placeholder="candidat@email.com"></div>
-<div class="field"><label for="phone">Téléphone</label><input id="phone" placeholder="+261 ..."></div>
-<div class="field"><label for="job">Poste visé *</label><input id="job" required placeholder="Ex. Technicien de maintenance"></div>
+<div class="field">
+<label for="name">Nom et prénom *</label>
+<input id="name" required placeholder="Nom du candidat">
 </div>
-<div class="field"><label for="cv">CV (PDF ou Word) *</label><input id="cv" type="file" accept=".pdf,.doc,.docx" required><div class="hint">Le fichier reste sur votre appareil dans ce prototype. Évitez les CV réels tant que la sécurité et le stockage distant ne sont pas configurés.</div></div>
-<div class="field"><label for="notes">Notes de vérification (facultatif)</label><textarea id="notes" placeholder="Informations utiles relevées dans le CV..."></textarea></div>
-<button type="submit">Enregistrer la candidature</button>
+<div class="field">
+<label for="email">Email du candidat</label>
+<input id="email" type="email" placeholder="candidat@email.com">
+</div>
+<div class="field">
+<label for="phone">Téléphone</label>
+<input id="phone" placeholder="+261 ...">
+</div>
+<div class="field">
+<label for="job">Poste visé *</label>
+<input id="job" required placeholder="Ex. Technicien de maintenance">
+</div>
+</div>
+
+<div class="field">
+<label for="cv">CV (PDF ou DOCX) *</label>
+<input id="cv" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+<p class="hint">Formats acceptés : PDF et DOCX. Taille maximale : 2 Mo pour ce test.</p>
+</div>
+
+<div class="field">
+<label for="notes">Notes de vérification</label>
+<textarea id="notes" placeholder="Informations utiles..."></textarea>
+</div>
+
+<button id="submitButton" type="submit">Envoyer le CV pour lecture</button>
+<p id="message" class="hint" aria-live="polite"></p>
+<div id="analysisResult"></div>
 </form>
 </section>
-<section id="list" class="panel hidden"><h2>Candidatures enregistrées</h2><div id="candidateList"><p class="hint">Aucune candidature pour le moment.</p></div></section>
+
+<section id="list" class="panel hidden">
+<h2>Candidatures enregistrées</h2>
+<div id="candidateList"><p class="hint">Aucune candidature pour le moment.</p></div>
+</section>
+
 <section id="criteria" class="panel hidden">
 <h2>Critères de recrutement</h2>
-<p class="hint">Définissez les critères communiqués par l'entreprise. Dans cette première version, la décision reste humaine : l'application ne rejette pas automatiquement un candidat.</p>
-<div class="field"><label for="criteriaJob">Poste concerné</label><input id="criteriaJob" placeholder="Ex. Technicien de maintenance"></div>
-<div class="field"><label for="criteriaText">Critères obligatoires et souhaités</label><textarea id="criteriaText" placeholder="Diplôme requis, expérience, compétences, localisation, disponibilité..."></textarea></div>
-<button id="saveCriteria">Enregistrer les critères</button><p id="criteriaSaved" class="hint"></p>
+<p class="hint">Définissez les critères communiqués par l'entreprise. La décision finale reste humaine.</p>
+<div class="field">
+<label for="criteriaJob">Poste concerné</label>
+<input id="criteriaJob" placeholder="Ex. Technicien de maintenance">
+</div>
+<div class="field">
+<label for="criteriaText">Critères obligatoires et souhaités</label>
+<textarea id="criteriaText" placeholder="Diplôme requis, expérience, compétences..."></textarea>
+</div>
+<button id="saveCriteria">Enregistrer les critères</button>
+<p id="criteriaSaved" class="hint"></p>
 </section>
 </main>
-<footer>Asa & Carrière Madagascar · Prototype initial v0.1</footer>
+
+<footer>Asa & Carrière Madagascar · Version test 0.2</footer>
+
 <script>
-const $=id=>document.getElementById(id);
-let records=JSON.parse(localStorage.getItem('acm_records')||'[]');
-let criteria=JSON.parse(localStorage.getItem('acm_criteria')||'{}');
-function show(tab){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='list')render()}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
-$('candidateForm').addEventListener('submit',e=>{e.preventDefault();const f=$('cv').files[0];if(!f)return;
-records.unshift({id:Date.now(),name:$('name').value,email:$('email').value,phone:$('phone').value,job:$('job').value,filename:f.name,notes:$('notes').value,status:'À vérifier',created:new Date().toLocaleString('fr-FR')});
-localStorage.setItem('acm_records',JSON.stringify(records));e.target.reset();alert('Candidature enregistrée sur cet appareil.');show('list')});
-function render(){const box=$('candidateList');if(!records.length){box.innerHTML='<p class="hint">Aucune candidature pour le moment.</p>';return}
-box.innerHTML=records.map(r=>`<div class="item"><strong>${esc(r.name)} — ${esc(r.job)}</strong><span class="status check">${esc(r.status)}</span><p class="hint">${esc(r.filename)} · ${esc(r.created)}<br>${esc(r.email||'Email non renseigné')} · ${esc(r.phone||'Téléphone non renseigné')}</p><p>${esc(r.notes||'Aucune note')}</p><div class="actions"><button class="secondary" onclick="changeStatus(${r.id},'Conforme')">Marquer conforme</button><button class="secondary" onclick="changeStatus(${r.id},'Non conforme')">Marquer non conforme</button><button onclick="draftMail(${r.id})">Préparer email</button><button class="danger" onclick="removeRecord(${r.id})">Supprimer</button></div></div>`).join('')}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-window.changeStatus=(id,status)=>{records=records.map(r=>r.id===id?{...r,status}:r);localStorage.setItem('acm_records',JSON.stringify(records));render()};
-window.removeRecord=id=>{if(confirm('Supprimer cette fiche ?')){records=records.filter(r=>r.id!==id);localStorage.setItem('acm_records',JSON.stringify(records));render()}};
-window.draftMail=id=>{const r=records.find(x=>x.id===id);const subject=encodeURIComponent('Candidature – '+r.job+' – '+r.name);const body=encodeURIComponent('Bonjour,\\n\\nVeuillez trouver ci-joint le CV de '+r.name+' pour le poste de '+r.job+'.\\n\\nStatut de présélection : '+r.status+'.\\n\\nCordialement,\\nAsa & Carrière Madagascar');location.href='mailto:?subject='+subject+'&body='+body;alert('Votre application email va s’ouvrir. Ajoutez manuellement le fichier CV en pièce jointe avant envoi.')};
-$('saveCriteria').addEventListener('click',()=>{criteria={job:$('criteriaJob').value,text:$('criteriaText').value};localStorage.setItem('acm_criteria',JSON.stringify(criteria));$('criteriaSaved').textContent='Critères enregistrés sur cet appareil.'});
-$('criteriaJob').value=criteria.job||'';$('criteriaText').value=criteria.text||'';
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+const $ = id => document.getElementById(id);
+
+let records = JSON.parse(localStorage.getItem("acm_records") || "[]");
+let criteria = JSON.parse(localStorage.getItem("acm_criteria") || "{}");
+
+function show(tab) {
+  document.querySelectorAll("section").forEach(s =>
+    s.classList.toggle("hidden", s.id !== tab)
+  );
+  document.querySelectorAll(".tab").forEach(b =>
+    b.classList.toggle("active", b.dataset.tab === tab)
+  );
+  if (tab === "list") render();
+}
+
+document.querySelectorAll(".tab").forEach(b =>
+  b.addEventListener("click", () => show(b.dataset.tab))
+);
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const data = String(reader.result);
+      resolve(data.substring(data.indexOf(",") + 1));
+    };
+    reader.onerror = () => reject(new Error("Lecture du fichier impossible."));
+    reader.readAsDataURL(file);
+  });
+}
+
+$("candidateForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const file = $("cv").files[0];
+  if (!file) return;
+
+  if (file.size > 2 * 1024 * 1024) {
+    $("message").textContent = "Le fichier dépasse la limite de 2 Mo.";
+    return;
+  }
+
+  const extension = file.name.toLowerCase().split(".").pop();
+  if (!["pdf", "docx"].includes(extension)) {
+    $("message").textContent = "Choisissez un fichier PDF ou DOCX.";
+    return;
+  }
+
+  const button = $("submitButton");
+  button.disabled = true;
+  button.textContent = "Lecture du CV en cours...";
+  $("message").textContent = "Transmission au serveur...";
+  $("analysisResult").innerHTML = "";
+
+  try {
+    const fileBase64 = await readFileAsBase64(file);
+
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        filename: file.name,
+        fileBase64
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Erreur pendant la lecture du CV.");
+    }
+
+    const record = {
+      id: Date.now(),
+      name: $("name").value.trim(),
+      email: $("email").value.trim(),
+      phone: $("phone").value.trim(),
+      job: $("job").value.trim(),
+      filename: file.name,
+      notes: $("notes").value.trim(),
+      status: "À vérifier",
+      extractedLength: result.extractedText.length,
+      created: new Date().toLocaleString("fr-FR")
+    };
+
+    records.unshift(record);
+    localStorage.setItem("acm_records", JSON.stringify(records));
+
+    $("message").textContent = "CV lu avec succès. Le texte a été extrait.";
+
+    const preview = result.extractedText.slice(0, 3000);
+    const output = document.createElement("div");
+    output.className = "result";
+    output.textContent =
+      "Texte extrait (" + result.extractedText.length +
+      " caractères) :\n\n" + preview;
+
+    $("analysisResult").appendChild(output);
+
+    e.target.reset();
+
+  } catch (error) {
+    $("message").textContent = "Erreur : " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Envoyer le CV pour lecture";
+  }
+});
+
+function esc(value) {
+  return String(value || "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function render() {
+  const box = $("candidateList");
+
+  if (!records.length) {
+    box.innerHTML = '<p class="hint">Aucune candidature pour le moment.</p>';
+    return;
+  }
+
+  box.innerHTML = records.map(r => `
+    <div class="item">
+      <strong>${esc(r.name)} — ${esc(r.job)}</strong>
+      <span class="status">${esc(r.status)}</span>
+      <p class="hint">
+        ${esc(r.filename)} · ${esc(r.created)}<br>
+        ${esc(r.email || "Email non renseigné")} ·
+        ${esc(r.phone || "Téléphone non renseigné")}<br>
+        Texte extrait : ${Number(r.extractedLength || 0)} caractères
+      </p>
+      <p>${esc(r.notes || "Aucune note")}</p>
+      <div class="actions">
+        <button class="secondary" onclick="changeStatus(${r.id},'Conforme')">Marquer conforme</button>
+        <button class="secondary" onclick="changeStatus(${r.id},'À vérifier')">À vérifier</button>
+        <button class="danger" onclick="removeRecord(${r.id})">Supprimer</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+window.changeStatus = (id, status) => {
+  records = records.map(r => r.id === id ? {...r, status} : r);
+  localStorage.setItem("acm_records", JSON.stringify(records));
+  render();
+};
+
+window.removeRecord = id => {
+  if (confirm("Supprimer cette fiche ?")) {
+    records = records.filter(r => r.id !== id);
+    localStorage.setItem("acm_records", JSON.stringify(records));
+    render();
+  }
+};
+
+$("saveCriteria").addEventListener("click", () => {
+  criteria = {
+    job: $("criteriaJob").value,
+    text: $("criteriaText").value
+  };
+  localStorage.setItem("acm_criteria", JSON.stringify(criteria));
+  $("criteriaSaved").textContent = "Critères enregistrés sur cet appareil.";
+});
+
+$("criteriaJob").value = criteria.job || "";
+$("criteriaText").value = criteria.text || "";
 </script>
-</body></html>
+</body>
+</html>
