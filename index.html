@@ -40,6 +40,17 @@ textarea{min-height:90px;resize:vertical}
 .result{background:#edf5ff;padding:12px;border-radius:9px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 button:disabled{opacity:.6;cursor:wait}
+.nav-toggle{display:none;width:100%;justify-content:space-between;align-items:center;margin:14px 0 8px;background:var(--navy);padding:13px 16px;border-radius:10px}
+.nav-toggle .bars{font-size:22px;line-height:1;letter-spacing:2px}
+@media(max-width:600px){
+  main{padding:0 12px;margin:14px auto}
+  .nav-toggle{display:flex}
+  .tabs{display:none;flex-direction:column;gap:7px;margin:0 0 14px!important;padding:10px;background:white;border:1px solid var(--line);border-radius:12px}
+  .tabs.open{display:flex}
+  .tabs .tab{width:100%;text-align:left;padding:13px 14px}
+  .panel{padding:16px 14px}
+  input,textarea{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -53,10 +64,12 @@ button:disabled{opacity:.6;cursor:wait}
 Version de test : les CV sélectionnés sont transmis à notre serveur pour extraction du texte. N'utilisez pas encore de CV réels contenant des données personnelles sensibles.
 </div>
 
-<div class="tabs" style="margin-top:14px">
+<button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainTabs"><span>Menu</span><span class="bars" aria-hidden="true">☰</span></button>
+<div class="tabs" id="mainTabs" style="margin-top:14px">
 <button class="tab active" data-tab="add">＋ Ajouter un CV</button>
 <button class="tab" data-tab="list">Candidatures</button>
 <button class="tab" data-tab="criteria">Critères du poste</button>
+<button class="tab" data-tab="offers">Offres d’emploi</button>
 </div>
 
 <section id="add" class="panel">
@@ -82,9 +95,19 @@ Version de test : les CV sélectionnés sont transmis à notre serveur pour extr
 </div>
 
 <div class="field">
-<label for="cv">CV (PDF ou DOCX) *</label>
-<input id="cv" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
-<p class="hint">Formats acceptés : PDF et DOCX. Taille maximale : 2 Mo pour ce test.</p>
+<label for="cv">CV (PDF, DOCX ou ODT) *</label>
+<input id="cv" type="file" accept=".pdf,.docx,.odt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text" required>
+<p class="hint">Formats acceptés : PDF, DOCX et ODT. Taille maximale : 2 Mo pour ce test.</p>
+</div>
+
+<div class="field">
+<label for="coverLetter">Lettre de motivation (PDF, DOCX ou ODT) – facultative</label>
+<input id="coverLetter" type="file" accept=".pdf,.docx,.odt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text">
+<p class="hint">Facultative. Taille maximale : 2 Mo. Elle sera conservée dans le même dossier privé que le CV.</p>
+</div>
+
+<div class="field">
+<label><input id="consent" type="checkbox" required style="width:auto;margin-right:8px">J’accepte que mes informations, mon CV et, si fourni, ma lettre de motivation soient enregistrés pour le traitement de ma candidature. *</label>
 </div>
 
 <div class="field">
@@ -100,26 +123,52 @@ Version de test : les CV sélectionnés sont transmis à notre serveur pour extr
 
 <section id="list" class="panel hidden">
 <h2>Candidatures enregistrées</h2>
+<p class="hint">Les candidatures du serveur sont accessibles uniquement avec le code administrateur.</p>
+<div class="actions"><button id="refreshCandidates" type="button">Charger depuis la base de données</button></div>
+<p id="serverListMessage" class="hint" aria-live="polite"></p>
 <div id="candidateList"><p class="hint">Aucune candidature pour le moment.</p></div>
 </section>
 
 <section id="criteria" class="panel hidden">
 <h2>Critères de recrutement</h2>
-<p class="hint">Définissez les critères communiqués par l'entreprise. La décision finale reste humaine.</p>
+<p class="hint">Définissez les critères communiqués par l'entreprise. Pour chaque condition éliminatoire, écrivez une ligne contenant « obligatoire » ou « requis » (ex. : « Diplôme Bac+2 obligatoire »). Les autres critères restent indicatifs. La décision finale reste humaine.</p>
 <div class="field">
 <label for="criteriaJob">Poste concerné</label>
 <input id="criteriaJob" placeholder="Ex. Technicien de maintenance">
 </div>
 <div class="field">
 <label for="criteriaText">Critères obligatoires et souhaités</label>
-<textarea id="criteriaText" placeholder="Diplôme requis, expérience, compétences..."></textarea>
+<textarea id="criteriaText" placeholder="Diplôme Bac+2 obligatoire
+3 ans d’expérience minimum requis
+Expérience en maintenance souhaitée"></textarea>
 </div>
 <button id="saveCriteria">Enregistrer les critères</button>
 <p id="criteriaSaved" class="hint"></p>
 </section>
+<section id="offers" class="panel hidden">
+<h2>Gestion des offres d’emploi</h2>
+<p class="hint">Les offres sont enregistrées dans Supabase. Une offre dont la date limite est dépassée apparaît automatiquement comme TERMINÉE.</p>
+<form id="offerForm">
+<div class="grid">
+<div class="field"><label for="offerTitle">Intitulé du poste *</label><input id="offerTitle" required maxlength="180" placeholder="Ex. Technicien de maintenance"></div>
+<div class="field"><label for="offerCompany">Entreprise</label><input id="offerCompany" maxlength="180" placeholder="Nom de l’entreprise"></div>
+<div class="field"><label for="offerLocation">Lieu</label><input id="offerLocation" maxlength="180" placeholder="Ex. Toamasina"></div>
+<div class="field"><label for="offerContract">Type de contrat</label><input id="offerContract" maxlength="100" placeholder="CDI, CDD, Stage..."></div>
+<div class="field"><label for="offerDeadline">Date limite *</label><input id="offerDeadline" type="date" required></div>
+<div class="field"><label for="offerEmail">Email de contact</label><input id="offerEmail" type="email" maxlength="254" placeholder="recrutement@entreprise.mg"></div>
+<div class="field"><label for="offerUrl">Lien de candidature</label><input id="offerUrl" type="url" maxlength="1000" placeholder="https://..."></div>
+</div>
+<div class="field"><label for="offerDescription">Description de l’offre</label><textarea id="offerDescription" rows="5" maxlength="12000" placeholder="Missions, profil recherché, compétences..."></textarea></div>
+<button type="submit" id="saveOffer">Enregistrer l’offre</button>
+<p id="offerMessage" class="hint" aria-live="polite"></p>
+</form>
+<div class="actions"><button type="button" class="secondary" id="refreshOffers">Actualiser les offres</button></div>
+<div id="offersList" aria-live="polite"></div>
+</section>
+
 </main>
 
-<footer>Asa & Carrière Madagascar · Version test 0.2</footer>
+<footer>Asa & Carrière Madagascar · Version test 0.3</footer>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -135,11 +184,22 @@ function show(tab) {
     b.classList.toggle("active", b.dataset.tab === tab)
   );
   if (tab === "list") render();
+  if (tab === "offers") loadOffers();
 }
 
 document.querySelectorAll(".tab").forEach(b =>
-  b.addEventListener("click", () => show(b.dataset.tab))
+  b.addEventListener("click", () => {
+    show(b.dataset.tab);
+    document.getElementById("mainTabs").classList.remove("open");
+    document.getElementById("navToggle").setAttribute("aria-expanded", "false");
+  })
 );
+
+document.getElementById("navToggle").addEventListener("click", () => {
+  const menu = document.getElementById("mainTabs");
+  const open = menu.classList.toggle("open");
+  document.getElementById("navToggle").setAttribute("aria-expanded", String(open));
+});
 
 function readFileAsBase64(file) {
   return new Promise((resolve, reject) => {
@@ -165,8 +225,8 @@ $("candidateForm").addEventListener("submit", async e => {
   }
 
   const extension = file.name.toLowerCase().split(".").pop();
-  if (!["pdf", "docx"].includes(extension)) {
-    $("message").textContent = "Choisissez un fichier PDF ou DOCX.";
+  if (!["pdf", "docx", "odt"].includes(extension)) {
+    $("message").textContent = "Choisissez un fichier PDF, DOCX ou ODT.";
     return;
   }
 
@@ -178,6 +238,11 @@ $("candidateForm").addEventListener("submit", async e => {
 
   try {
     const fileBase64 = await readFileAsBase64(file);
+    const letterFile = $("coverLetter").files[0];
+    if (letterFile && letterFile.size > 2 * 1024 * 1024) throw new Error("La lettre de motivation dépasse la limite de 2 Mo.");
+    const letterExtension = letterFile ? letterFile.name.toLowerCase().split(".").pop() : null;
+    if (letterFile && !["pdf", "docx", "odt"].includes(letterExtension)) throw new Error("Choisissez une lettre au format PDF, DOCX ou ODT.");
+    const coverLetterBase64 = letterFile ? await readFileAsBase64(letterFile) : null;
 
     const response = await fetch("/api/analyze", {
       method: "POST",
@@ -194,8 +259,23 @@ $("candidateForm").addEventListener("submit", async e => {
       throw new Error(result.error || "Erreur pendant la lecture du CV.");
     }
 
+    if (!$("consent").checked) throw new Error("Le consentement est obligatoire pour enregistrer la candidature.");
+    $("message").textContent = "Enregistrement sécurisé de la candidature...";
+    const saveResponse = await fetch("/api/submit-candidate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        full_name: $("name").value.trim(), email: $("email").value.trim(),
+        phone: $("phone").value.trim(), desired_position: $("job").value.trim(),
+        filename: file.name, fileBase64, cover_letter_filename: letterFile?.name || null, cover_letter_base64: coverLetterBase64, profile: result.profile || {}, consent_given: $("consent").checked
+      })
+    });
+    const saved = await saveResponse.json();
+    if (!saveResponse.ok || !saved.success) throw new Error(saved.error || (Array.isArray(saved.reasons) ? saved.reasons.join(" • ") : "") || saved.message || "Impossible d’enregistrer la candidature.");
+
     const record = {
       id: Date.now(),
+      candidateId: saved.candidateId,
       name: $("name").value.trim(),
       email: $("email").value.trim(),
       phone: $("phone").value.trim(),
@@ -204,13 +284,14 @@ $("candidateForm").addEventListener("submit", async e => {
       notes: $("notes").value.trim(),
       status: "À vérifier",
       extractedLength: result.extractedText.length,
+      profile: result.profile || {},
       created: new Date().toLocaleString("fr-FR")
     };
 
     records.unshift(record);
     localStorage.setItem("acm_records", JSON.stringify(records));
 
-    $("message").textContent = "CV lu avec succès. Le texte a été extrait.";
+    $("message").textContent = saved.profilePersisted ? "CV lu ; candidature et profil pré-extrait enregistrés dans Supabase." : "Candidature enregistrée ; profil extrait visible dans ce navigateur seulement. Appliquez la migration Supabase pour le stockage partagé.";
 
     const preview = result.extractedText.slice(0, 3000);
     const output = document.createElement("div");
@@ -241,6 +322,73 @@ function esc(value) {
   }[c]));
 }
 
+function normalizeMatch(value) {
+  return String(value || "").toLocaleLowerCase("fr")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9+.# ]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function matchCandidate(record) {
+  const profile = record.profile || {};
+  const searchable = normalizeMatch([
+    record.job, profile.skills?.join(" "), profile.education?.join(" "),
+    profile.experience?.join(" "), profile.location
+  ].join(" "));
+  const rawTerms = String(criteria.text || "").split(/[\n,;]+/);
+  const yearsMatch = String(criteria.text || "").match(/(\d{1,2})\s*(?:ans?|années?)/i);
+  const minimumYears = yearsMatch ? Number(yearsMatch[1]) : null;
+  const terms = rawTerms.map(term => normalizeMatch(term))
+    .filter(term => term.length >= 3 && !/\d+\s*(?:ans?|annees?)/.test(term));
+  const matched = terms.filter(term => searchable.includes(term));
+  const jobTerm = normalizeMatch(criteria.job || "");
+  const jobMatched = !jobTerm || searchable.includes(jobTerm) ||
+    normalizeMatch(record.job).includes(jobTerm);
+  const yearsMatched = minimumYears === null ||
+    (profile.experienceYears !== null && profile.experienceYears !== undefined && profile.experienceYears >= minimumYears);
+  const total = terms.length + (jobTerm ? 1 : 0) + (minimumYears !== null ? 1 : 0);
+  const achieved = matched.length + (jobTerm && jobMatched ? 1 : 0) + (minimumYears !== null && yearsMatched ? 1 : 0);
+  const score = total ? Math.round((achieved / total) * 100) : null;
+  const missing = terms.filter(term => !matched.includes(term));
+  if (minimumYears !== null && !yearsMatched) missing.push(minimumYears + " ans d'expérience minimum");
+  return { score, matched, missing, jobMatched, yearsMatched };
+}
+
+async function loadServerCandidates() {
+  const adminCode = prompt("Code administrateur requis pour consulter les candidatures :");
+  if (!adminCode) return;
+  const message = $("serverListMessage");
+  message.textContent = "Chargement sécurisé des candidatures...";
+  $("refreshCandidates").disabled = true;
+  try {
+    const response = await fetch("/api/list-candidates", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-delete-token": adminCode
+      },
+      body: JSON.stringify({})
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error || "Lecture impossible.");
+    records = (result.candidates || []).map(row => ({
+      id: row.id,
+      candidateId: row.id,
+      name: row.full_name || "",
+      email: row.email || "",
+      phone: row.phone || "",
+      job: row.desired_position || "",
+      profile: row.profile_data || {},
+      created: row.created_at ? new Date(row.created_at).toLocaleString("fr-FR") : ""
+    }));
+    render();
+    message.textContent = result.count + " candidature(s) chargée(s) depuis Supabase.";
+  } catch (error) {
+    message.textContent = "Erreur : " + error.message;
+  } finally {
+    $("refreshCandidates").disabled = false;
+  }
+}
+
 function render() {
   const box = $("candidateList");
 
@@ -249,10 +397,22 @@ function render() {
     return;
   }
 
-  box.innerHTML = records.map(r => `
+  const ranked = records.map(r => ({...r, match: matchCandidate(r)}))
+    .sort((a, b) => (b.match.score ?? -1) - (a.match.score ?? -1));
+
+  box.innerHTML = ranked.map(r => `
     <div class="item">
       <strong>${esc(r.name)} — ${esc(r.job)}</strong>
       <span class="status">${esc(r.status)}</span>
+      ${r.match.score === null ? "" : `<p><strong>Correspondance indicative : ${r.match.score}%</strong></p>`}
+      <p class="hint">${r.match.matched.length ? "Critères trouvés : " + esc(r.match.matched.join(", ")) : "Aucun critère textuel identifié."}
+      ${r.match.missing.length ? "<br>À vérifier : " + esc(r.match.missing.join(", ")) : ""}</p>
+      <p><strong>Profil extrait :</strong><br>
+      Diplômes/formations : ${esc((r.profile?.education || []).join(" · ") || "À vérifier")}<br>
+      Expérience estimée : ${r.profile?.experienceYears == null ? "Non déterminée" : esc(r.profile.experienceYears + " ans")}<br>
+      Compétences repérées : ${esc((r.profile?.skills || []).join(", ") || "À vérifier")}<br>
+      Localisation repérée : ${esc(r.profile?.location || "Non déterminée")}</p>
+      <p class="hint">${esc(r.profile?.extractionNote || "Profil ancien : extraction structurée non disponible.")}</p>
       <p class="hint">
         ${esc(r.filename)} · ${esc(r.created)}<br>
         ${esc(r.email || "Email non renseigné")} ·
@@ -275,25 +435,119 @@ window.changeStatus = (id, status) => {
   render();
 };
 
-window.removeRecord = id => {
-  if (confirm("Supprimer cette fiche ?")) {
+window.removeRecord = async id => {
+  const record = records.find(r => r.id === id);
+  if (!record) return;
+  if (!record.candidateId) {
+    alert("Cette ancienne fiche ne possède pas encore d’identifiant serveur. Elle ne sera pas supprimée localement pour éviter de masquer un CV encore stocké.");
+    return;
+  }
+  if (!confirm("Supprimer définitivement cette candidature et son CV du serveur ?")) return;
+  const adminCode = prompt("Code administrateur requis pour confirmer la suppression :");
+  if (!adminCode) return;
+  try {
+    const response = await fetch("/api/delete-candidate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-admin-delete-token": adminCode },
+      body: JSON.stringify({ candidateId: record.candidateId })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error || "Suppression impossible.");
     records = records.filter(r => r.id !== id);
     localStorage.setItem("acm_records", JSON.stringify(records));
     render();
+    alert("Candidature et CV supprimés du serveur.");
+  } catch (error) {
+    alert("Erreur : " + error.message);
   }
 };
 
-$("saveCriteria").addEventListener("click", () => {
-  criteria = {
-    job: $("criteriaJob").value,
-    text: $("criteriaText").value
+$("refreshCandidates").addEventListener("click", loadServerCandidates);
+
+$("saveCriteria").addEventListener("click", async () => {
+  const nextCriteria = {
+    job: $("criteriaJob").value.trim(),
+    text: $("criteriaText").value.trim()
   };
-  localStorage.setItem("acm_criteria", JSON.stringify(criteria));
-  $("criteriaSaved").textContent = "Critères enregistrés sur cet appareil.";
+  if (!nextCriteria.job || !nextCriteria.text) {
+    $("criteriaSaved").textContent = "Renseignez le poste et les critères avant l'enregistrement.";
+    return;
+  }
+  const adminCode = prompt("Code administrateur requis pour enregistrer les critères sur le serveur :");
+  if (!adminCode) return;
+  const button = $("saveCriteria");
+  button.disabled = true;
+  $("criteriaSaved").textContent = "Enregistrement sécurisé sur le serveur...";
+  try {
+    const response = await fetch("/api/criteria", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-admin-delete-token": adminCode },
+      body: JSON.stringify({ action: "save", ...nextCriteria })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error || "Enregistrement impossible.");
+    criteria = nextCriteria;
+    localStorage.setItem("acm_criteria", JSON.stringify(criteria));
+    $("criteriaSaved").textContent = result.message;
+    render();
+  } catch (error) {
+    $("criteriaSaved").textContent = "Erreur : " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 });
 
 $("criteriaJob").value = criteria.job || "";
 $("criteriaText").value = criteria.text || "";
+
+let offersAdminCode = null;
+function getOffersAdminCode() {
+  if (!offersAdminCode) offersAdminCode = prompt("Code administrateur requis pour gérer les offres :");
+  return offersAdminCode;
+}
+function escapeOffer(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function loadOffers() {
+  const code = getOffersAdminCode();
+  if (!code) return;
+  const list = $("offersList"), message = $("offerMessage");
+  list.textContent = "Chargement des offres...";
+  try {
+    const response = await fetch("/api/offers", { headers: { "x-admin-delete-token": code } });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Impossible de charger les offres.");
+    offersAdminCode = code;
+    if (!data.offers.length) { list.innerHTML = '<p class="hint">Aucune offre enregistrée pour le moment.</p>'; return; }
+    list.innerHTML = data.offers.map(o => {
+      const state = o.effective_status === "expired" ? "TERMINÉE" : (o.effective_status === "draft" ? "BROUILLON" : "ACTIVE");
+      return `<article class="record"><h3>${escapeOffer(o.title)}</h3><p>${escapeOffer(o.company || "Entreprise non précisée")} · ${escapeOffer(o.location || "Lieu non précisé")}</p><p><strong>${state}</strong> · Date limite : ${escapeOffer(o.deadline)}</p><p>${escapeOffer(o.contract_type || "")}</p></article>`;
+    }).join("");
+  } catch (error) { list.textContent = error.message; if (/incorrect/i.test(error.message)) offersAdminCode = null; }
+}
+$("offerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const code = getOffersAdminCode();
+  if (!code) return;
+  const button = $("saveOffer"), message = $("offerMessage");
+  button.disabled = true; message.textContent = "Enregistrement...";
+  const payload = {
+    title: $("offerTitle").value, company: $("offerCompany").value,
+    location: $("offerLocation").value, contract_type: $("offerContract").value,
+    deadline: $("offerDeadline").value, contact_email: $("offerEmail").value,
+    application_url: $("offerUrl").value, description: $("offerDescription").value
+  };
+  try {
+    const response = await fetch("/api/offers", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-delete-token": code }, body: JSON.stringify(payload) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Erreur lors de l’enregistrement.");
+    message.textContent = "Offre enregistrée dans la base de données.";
+    $("offerForm").reset(); await loadOffers();
+  } catch (error) { message.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+$("refreshOffers").addEventListener("click", loadOffers);
+
 </script>
 </body>
 </html>

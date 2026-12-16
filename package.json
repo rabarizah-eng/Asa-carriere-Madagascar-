@@ -1,11 +1,11 @@
-
 {
   "name": "asa-carriere-madagascar",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "dependencies": {
-    "pdf-parse": "^2.4.5",
-    "mammoth": "^1.10.0"
+    "adm-zip": "^0.5.18",
+    "mammoth": "^1.10.0",
+    "pdf-parse": "^2.4.5"
   }
 }
