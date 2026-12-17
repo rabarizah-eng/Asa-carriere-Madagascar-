@@ -35,6 +35,13 @@ export default async function handler(req, res) {
         .select("id, full_name, email, phone, desired_position, notes, status, extracted_text, created_at, acm_candidate_documents(id, original_filename, storage_path, mime_type, file_size)")
         .order("created_at", { ascending: false });
       if (error) throw error;
+      for (const candidate of (data || [])) {
+        for (const doc of (candidate.acm_candidate_documents || [])) {
+          const { data: signed, error: signedError } = await supabase.storage
+            .from("candidate-documents").createSignedUrl(doc.storage_path, 300);
+          doc.signed_url = signedError ? null : signed.signedUrl;
+        }
+      }
       return res.status(200).json({ success: true, candidates: data || [] });
     }
 
