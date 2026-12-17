@@ -51,11 +51,25 @@ export default async function handler(req, res) {
       });
     }
 
+    const reviewLines = extractedText
+      .split(/\r?\n/)
+      .map(line => line.replace(/\s+/g, " ").trim())
+      .filter(line => line.length >= 4 && line.length <= 240)
+      .filter(line => /\b(dipl[oô]me|certificat|attestation|licence|master|bachelor|doctorat|bts|dts|dut|cap|bepc|baccalaur[eé]at|formation qualifiante|titre professionnel)\b/i.test(line))
+      .slice(0, 30)
+      .map(line => ({
+        mention: line,
+        status: "À vérifier",
+        note: "Mention repérée dans le CV ; authenticité et validité non vérifiées."
+      }));
+
     return res.status(200).json({
       success: true,
       filename,
       extractedText,
-      status: "CV lu, en attente de l'analyse IA"
+      credentialReview: reviewLines,
+      credentialReviewNotice: "L'extraction repère des mentions uniquement. Elle ne confirme jamais l'authenticité d'un diplôme ou certificat.",
+      status: "CV lu ; mentions de formation à vérifier par l'administrateur"
     });
 
   } catch (error) {
