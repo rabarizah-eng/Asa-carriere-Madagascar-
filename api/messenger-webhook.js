@@ -48,10 +48,10 @@ async function getOffer(supabase, requestedId) {
 }
 
 function isYes(value) {
-  return /\b(oui|yes|j'ai|je poss[eè]de|titulaire|dipl[oô]m[eé])\b/i.test(value);
+  return /\\b(dts|bts)\\b/i.test(value) || /^(oui|yes|j'ai|je possède|titulaire)\\b/i.test(value);
 }
 function isNo(value) {
-  return /\b(non|aucun|aucune|je n'ai pas|pas de|sans dipl[oô]me)\b/i.test(value);
+  return !/\\b(dts|bts)\\b/i.test(value) && /^(non|aucun|aucune|je n'ai aucun diplôme|sans diplôme)\\b/i.test(value);
 }
 function isRelevantSpecialty(value) {
   return /(m[eé]canique|maintenance|industriel|g[eé]nie m[eé]ca)/i.test(value);
