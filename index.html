@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#12345a"><title>Asa & Carrière Madagascar</title>
 <style>
-:root{--navy:#12345a;--blue:#2463a6;--bg:#f3f6fa;--line:#dce4ee;--muted:#64748b}
+:root{--navy:#12345a;--blue:#2463a6;--green:#168344;--red:#ed1c24;--bg:#f3f6fa;--line:#dce4ee;--muted:#64748b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Arial,sans-serif;color:#172536}
-header{background:var(--navy);color:white;padding:20px 16px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:#d5e3f4;font-size:13px}
+header{background:linear-gradient(115deg,#fff 0%,#f7fbff 60%,#eef8f1 100%);color:var(--navy);padding:22px 16px;border-bottom:4px solid var(--green);box-shadow:0 3px 14px #12345a12} .brand{max-width:920px;margin:auto;display:flex;align-items:center;gap:14px}.brand-mark{width:62px;height:62px;flex:0 0 62px}.brand-copy h1{font-size:clamp(20px,4vw,28px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.5px}.brand-copy h1 span{color:var(--red)}.brand-copy p{margin:0;color:#38516e;font-size:13px;font-weight:600}.brand-tag{display:inline-block;margin-top:8px;background:var(--green);color:#fff;border-radius:20px;padding:4px 10px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
 main{max-width:920px;margin:18px auto;padding:0 14px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:14px}
 h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}input,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}
@@ -21,7 +21,7 @@ button{border:0;border-radius:9px;padding:11px 14px;background:var(--blue);color
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </style></head>
 <body>
-<header><h1>Asa & Carrière Madagascar</h1><p>Gestion des candidatures · Espace administrateur</p></header>
+<header><div class="brand"><svg class="brand-mark" viewBox="0 0 100 100" role="img" aria-label="Logo Asa et Carrière Madagascar"><path d="M50 4 88 26v48L50 96 12 74V26Z" fill="#12345a"/><path d="M50 4 88 26H50Z" fill="#ed1c24"/><path d="M12 74 50 96V74Z" fill="#168344"/><circle cx="42" cy="37" r="11" fill="#fff"/><path d="M20 70c2-15 11-23 22-23s20 8 22 23" fill="#fff"/><path d="M58 62 78 42m-2 0h-13m13 0v13" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><div class="brand-copy"><h1>Asa <span>&</span> Carrière Madagascar</h1><p>Trouvez votre emploi, construisez votre avenir !</p><span class="brand-tag">Espace administrateur sécurisé</span></div></div></header>
 <main>
 <section id="loginPanel" class="panel">
 <h2>Connexion administrateur</h2><p class="hint">Accès réservé à l'adresse administrateur autorisée.</p>
