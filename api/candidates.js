@@ -63,7 +63,7 @@ export default async function handler(req, res) {
 
     const {
       fullName, email, phone, desiredPosition, notes, extractedText,
-      filename, mimeType, fileBase64
+      filename, mimeType, fileBase64, lmFilename, lmMimeType, lmFileBase64
     } = req.body || {};
 
     if (!fullName || !desiredPosition || !filename || !fileBase64 || !extractedText) {
@@ -73,6 +73,16 @@ export default async function handler(req, res) {
     const buffer = Buffer.from(fileBase64, "base64");
     if (!buffer.length || buffer.length > 2 * 1024 * 1024) {
       return res.status(413).json({ error: "Le CV doit peser au maximum 2 Mo" });
+    }
+    const lmBuffer = lmFileBase64 ? Buffer.from(lmFileBase64, "base64") : null;
+    if (lmBuffer && (!lmBuffer.length || lmBuffer.length > 2 * 1024 * 1024 || !lmFilename)) {
+      return res.status(413).json({ error: "La lettre de motivation doit peser au maximum 2 Mo" });
+    }
+    if (buffer.length + (lmBuffer ? lmBuffer.length : 0) > 2.5 * 1024 * 1024) {
+      return res.status(413).json({ error: "CV et lettre de motivation : 2,5 Mo maximum au total" });
+    }
+    if (lmBuffer && !["pdf", "docx"].includes(String(lmFilename).toLowerCase().split(".").pop())) {
+      return res.status(415).json({ error: "Format de LM accepté : PDF ou DOCX" });
     }
     const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
     const candidateId = crypto.randomUUID();
@@ -106,20 +116,39 @@ export default async function handler(req, res) {
       throw candidateError;
     }
 
-    const { error: documentError } = await supabase
-      .from("acm_candidate_documents")
-      .insert({
+    const documents = [{
+      candidate_id: candidateId,
+      original_filename: filename,
+      storage_path: storagePath,
+      mime_type: mimeType || null,
+      file_size: buffer.length,
+      document_type: "CV"
+    }];
+    let lmStoragePath = null;
+    if (lmBuffer) {
+      const safeLmName = lmFilename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
+      lmStoragePath = "candidates/" + candidateId + "/LM-" + safeLmName;
+      const { error: lmUploadError } = await supabase.storage
+        .from("candidate-documents")
+        .upload(lmStoragePath, lmBuffer, { contentType: lmMimeType || "application/octet-stream", upsert: false });
+      if (lmUploadError) {
+        await supabase.from("acm_candidates").delete().eq("id", candidateId);
+        await supabase.storage.from("candidate-documents").remove([storagePath]);
+        throw lmUploadError;
+      }
+      documents.push({
         candidate_id: candidateId,
-        original_filename: filename,
-        storage_path: storagePath,
-        mime_type: mimeType || null,
-        file_size: buffer.length,
-        document_type: "CV"
+        original_filename: lmFilename,
+        storage_path: lmStoragePath,
+        mime_type: lmMimeType || null,
+        file_size: lmBuffer.length,
+        document_type: "LM"
       });
-
+    }
+    const { error: documentError } = await supabase.from("acm_candidate_documents").insert(documents);
     if (documentError) {
       await supabase.from("acm_candidates").delete().eq("id", candidateId);
-      await supabase.storage.from("candidate-documents").remove([storagePath]);
+      await supabase.storage.from("candidate-documents").remove(lmStoragePath ? [storagePath, lmStoragePath] : [storagePath]);
       throw documentError;
     }
 
