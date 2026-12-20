@@ -1,54 +1,79 @@
-
 import "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 import mammoth from "mammoth";
+import { createClient } from "@supabase/supabase-js";
+
+async function authorize(req) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token) return { status: 401, error: "Connexion administrateur requise." };
+
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const adminEmail = (process.env.ACM_ADMIN_EMAIL || "").trim().toLowerCase();
+  if (!url || !key || !adminEmail) {
+    return { status: 503, error: "Configuration administrateur indisponible." };
+  }
+
+  const client = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  const { data, error } = await client.auth.getUser(token);
+  if (error || !data.user) return { status: 401, error: "Session invalide. Reconnectez-vous." };
+  if ((data.user.email || "").trim().toLowerCase() !== adminEmail) {
+    return { status: 403, error: "Accès administrateur non autorisé." };
+  }
+  return { user: data.user };
+}
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Méthode non autorisée"
-    });
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Méthode non autorisée" });
   }
 
   let parser;
-
   try {
-    const { filename, fileBase64 } = req.body || {};
+    const auth = await authorize(req);
+    if (auth.error) return res.status(auth.status).json({ error: auth.error });
 
-    if (!filename || !fileBase64) {
-      return res.status(400).json({
-        error: "Fichier CV manquant"
-      });
+    const { filename, fileBase64 } = req.body || {};
+    if (typeof filename !== "string" || typeof fileBase64 !== "string" || !filename || !fileBase64) {
+      return res.status(400).json({ error: "Fichier CV manquant" });
     }
 
-    if (fileBase64.length > 4_000_000) {
-      return res.status(413).json({
-        error: "Fichier trop volumineux"
-      });
+    const extension = filename.toLowerCase().split(".").pop();
+    if (!["pdf", "docx"].includes(extension)) {
+      return res.status(415).json({ error: "Format accepté : PDF ou DOCX" });
+    }
+    if (fileBase64.length > 2_800_000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(fileBase64) || fileBase64.length % 4 !== 0) {
+      return res.status(413).json({ error: "Fichier trop volumineux ou encodage invalide" });
     }
 
     const buffer = Buffer.from(fileBase64, "base64");
-    const extension = filename.toLowerCase().split(".").pop();
+    if (!buffer.length || buffer.length > 2 * 1024 * 1024) {
+      return res.status(413).json({ error: "Le CV doit peser au maximum 2 Mo" });
+    }
+    if (extension === "pdf" && buffer.subarray(0, 5).toString("ascii") !== "%PDF-") {
+      return res.status(415).json({ error: "Le contenu du fichier ne correspond pas à un PDF valide" });
+    }
+    if (extension === "docx" && !(buffer[0] === 0x50 && buffer[1] === 0x4b && buffer[2] === 0x03 && buffer[3] === 0x04)) {
+      return res.status(415).json({ error: "Le contenu du fichier ne correspond pas à un DOCX valide" });
+    }
 
     let extractedText = "";
-
     if (extension === "pdf") {
       parser = new PDFParse({ data: buffer });
       const result = await parser.getText();
       extractedText = result.text;
-    } else if (extension === "docx") {
+    } else {
       const result = await mammoth.extractRawText({ buffer });
       extractedText = result.value;
-    } else {
-      return res.status(415).json({
-        error: "Format accepté : PDF ou DOCX"
-      });
     }
 
     if (!extractedText.trim()) {
-      return res.status(422).json({
-        error: "Aucun texte trouvé dans le CV"
-      });
+      return res.status(422).json({ error: "Aucun texte trouvé dans le CV" });
     }
 
     const reviewLines = extractedText
@@ -65,22 +90,18 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
-      filename,
+      filename: filename.slice(0, 180),
       extractedText,
       credentialReview: reviewLines,
       credentialReviewNotice: "L'extraction repère des mentions uniquement. Elle ne confirme jamais l'authenticité d'un diplôme ou certificat.",
       status: "CV lu ; mentions de formation à vérifier par l'administrateur"
     });
-
   } catch (error) {
     console.error("Erreur analyse CV:", error);
-
-    return res.status(500).json({
-      error: "Impossible de lire le CV"
-    });
+    return res.status(500).json({ error: "Impossible de lire le CV pour le moment." });
   } finally {
     if (parser) {
-      await parser.destroy();
+      try { await parser.destroy(); } catch (error) { console.error("Erreur fermeture analyseur PDF:", error); }
     }
   }
 }
