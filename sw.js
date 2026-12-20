@@ -1,5 +1,5 @@
-const CACHE_NAME = "acm-public-shell-v1";
-const APP_SHELL = ["/index.html", "/assets/acm-logo.svg"];
+const CACHE_NAME = "acm-public-shell-v2";
+const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/assets/acm-logo.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
