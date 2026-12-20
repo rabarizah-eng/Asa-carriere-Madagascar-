@@ -21,7 +21,11 @@ async function authorize(req, supabase) {
 }
 
 export default async function handler(req, res) {
-  if (!["GET", "POST", "PATCH"].includes(req.method)) return res.status(405).json({ error: "Méthode non autorisée" });
+  res.setHeader("Cache-Control", "no-store");
+  if (!["GET", "POST", "PATCH"].includes(req.method)) {
+    res.setHeader("Allow", "GET, POST, PATCH");
+    return res.status(405).json({ error: "Méthode non autorisée" });
+  }
 
   let supabase;
   try {
@@ -155,6 +159,6 @@ export default async function handler(req, res) {
     return res.status(201).json({ success: true, candidate });
   } catch (error) {
     console.error("ACM candidates API:", error);
-    return res.status(500).json({ error: error.message || "Erreur serveur pendant l'enregistrement" });
+    return res.status(500).json({ error: "Une erreur serveur est survenue. Vérifiez la configuration Supabase et réessayez." });
   }
 }
