@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12345a">
+<meta name="description" content="Annuaire professionnel Asa & Carrière Madagascar : établissements de santé classés par ville.">
+<title>Annuaire professionnel | Asa & Carrière Madagascar</title>
+<style>
+:root{--navy:#12345a;--blue:#2463a6;--orange:#f28a00;--ink:#172536;--muted:#607086;--bg:#f3f6fa;--line:#dce4ed;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Arial,Helvetica,sans-serif}
+a{color:inherit}.wrap{width:min(1320px,calc(100% - 48px));margin:auto}
+header{background:#fff;border-bottom:4px solid var(--orange);box-shadow:0 4px 18px #12345a0d}
+.nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{text-decoration:none;color:var(--navy);font-size:19px;font-weight:900}.brand span{color:var(--orange)}
+.back{display:inline-flex;align-items:center;padding:10px 15px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:700;color:var(--navy)}
+.hero{background:linear-gradient(115deg,#102e50,#164d70 68%,#b85d08);color:#fff;padding:38px 0}
+.kicker{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#ffd19a;font-weight:900}
+h1{font-size:clamp(28px,3vw,40px);line-height:1.15;margin:8px 0}.hero p{max-width:780px;color:#e1edf5;margin:0}
+main{padding:30px 0 60px}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:20px}.intro h2{font-size:22px;color:var(--navy);margin:0}.intro p{color:var(--muted);margin:4px 0 0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:18px;box-shadow:0 6px 20px #12345a08}
+.filters{display:grid;grid-template-columns:minmax(280px,1.6fr) minmax(220px,.8fr) auto;gap:14px;align-items:end}
+.field label{display:block;font-size:12px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.field input,.field select{width:100%;height:44px;border:1px solid #cbd6e2;border-radius:8px;padding:0 12px;background:#fff;color:var(--ink);font:inherit}
+.reset{height:44px;border:0;border-radius:8px;background:#eaf0f6;color:var(--navy);font-weight:800;padding:0 18px;cursor:pointer}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 2px 10px;color:var(--muted);font-size:13px}.summary strong{color:var(--navy)}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:850px}thead{background:#edf3f8}th{text-align:left;color:var(--navy);font-size:12px;letter-spacing:.35px;padding:14px 16px;border-bottom:1px solid var(--line)}td{padding:14px 16px;border-bottom:1px solid #edf1f5;vertical-align:top;font-size:13px}tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
+.company{font-weight:800;color:var(--navy);font-size:14px}.city{white-space:nowrap;font-weight:700}.contact a{display:inline-block;color:var(--blue);text-decoration:none;margin:0 8px 4px 0}.contact a:hover{text-decoration:underline}
+.source-tag{display:inline-block;background:#fff5e7;color:#81500c;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:800}
+.notice{background:#fff8e9;border:1px solid #f0dfb7;border-radius:10px;padding:14px 16px;color:#70520d;font-size:12px;margin-top:18px}.notice a{font-weight:800;color:#70490b}
+.empty{text-align:center;padding:32px;color:var(--muted)}
+footer{background:#0c2037;color:#c5d3e1;padding:22px 0;font-size:12px}footer .foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@media(max-width:760px){.wrap{width:min(100% - 28px,620px)}.nav{min-height:68px}.brand{font-size:16px}.hero{padding:30px 0}.intro{display:block}.filters{grid-template-columns:1fr}.reset{width:100%}.summary{align-items:flex-start;flex-direction:column}.table-wrap{border:0;background:transparent;overflow:visible}table{min-width:0;display:block}thead{display:none}tbody{display:grid;gap:12px}tbody tr{display:block;background:#fff;border:1px solid var(--line);border-radius:11px;padding:4px 0}tbody td{display:block;border:0;padding:7px 14px}.company{font-size:15px}td[data-label]::before{content:attr(data-label) " : ";font-size:11px;color:var(--muted);font-weight:800}.city{white-space:normal}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="/">Asa <span>&</span> Carrière Madagascar</a><a class="back" href="/#services-utiles">← Retour aux services utiles</a></div></header>
+<section class="hero"><div class="wrap"><div class="kicker">Service utile · Répertoire professionnel</div><h1>Annuaire des établissements</h1><p>Première rubrique : hôpitaux, cliniques et centres de santé à Madagascar. Recherchez un établissement par nom ou filtrez la liste par ville.</p></div></section>
+<main class="wrap">
+<div class="intro"><div><h2>Établissements de santé</h2><p>Coordonnées publiées dans l’annuaire source consulté.</p></div><span class="source-tag">Rubrique 01 · Santé</span></div>
+<section class="panel" aria-label="Filtres de recherche"><div class="filters">
+<div class="field"><label for="search">Rechercher un établissement ou une adresse</label><input id="search" type="search" placeholder="Ex. clinique, hôpital, Antananarivo…"></div>
+<div class="field"><label for="city">Filtrer par ville</label><select id="city"><option value="">Toutes les villes</option></select></div>
+<button class="reset" id="reset" type="button">Réinitialiser</button>
+</div></section>
+<div class="summary"><span id="count" aria-live="polite">Chargement des établissements…</span><span>Affichage adapté ordinateur, tablette et mobile</span></div>
+<div class="table-wrap"><table><thead><tr><th>Établissement</th><th>Adresse</th><th>Ville</th><th>Contact public</th><th>Source</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="notice"><strong>Important :</strong> ces coordonnées proviennent d’un annuaire externe et peuvent évoluer. Elles ne constituent pas une confirmation d’un recrutement en cours. Vérifiez les coordonnées auprès de l’établissement avant tout déplacement ou envoi de dossier. <a href="https://www.annumada.com/companies?rubric_id=908" target="_blank" rel="noopener noreferrer">Consulter la fiche source sur Annumada</a>.</div>
+</main>
+<footer><div class="wrap foot"><span>© Asa & Carrière Madagascar</span><span>Annuaire informatif · Informations à confirmer auprès des établissements</span></div></footer>
+<script>
+const businesses=[
+{name:"CENTRE HOSPITALIER DE SOAVINANDRIANA",address:"Rue Dr MOSS Soavinandriana - BP 06 Bis",city:"Antananarivo",email:"secdircenhosoa@gmail.com",phones:["032 11 049 00","032 11 049 27","032 11 050 59","032 11 049 09"]},
+{name:"CENTRE LIGHT AND LOVE HOME",address:"Lot IVC 24 Ter Ambatomitsangana",city:"Antananarivo",email:"",phones:["020 22 340 16"]},
+{name:"CLINIQUE SAINT PAUL",address:"Antananarivo",city:"Antananarivo",email:"",phones:["020 22 610 46","020 22 271 47"]},
+{name:"DEFENSE / HOPITAL MILITAIRE",address:"Rue Moss Soavinandriana",city:"Antananarivo",email:"",phones:["020 23 645 69"]},
+{name:"EESS SANTE / INTERNAT HOPITAL BEFELATANANA",address:"Faculté de Médecine d’Antananarivo Ambohitsaina",city:"Antananarivo",email:"",phones:["020 22 207 23"]},
+{name:"HOPITALY VAOVAO MAHAFALY",address:"Antananarivo",city:"Antananarivo",email:"",phones:["020 22 388 74"]},
+{name:"MPITSABO MIKAMBANA CMM 24/24",address:"Lot II Y 36 Ampasanimalo",city:"Antananarivo",email:"mm24@moov.mg",phones:["020 22 235 55","020 22 671 20","033 02 235 55","032 04 897 22"]},
+{name:"POLYCLINIQUE ET MATERNITE D’ILAFY",address:"Antananarivo",city:"Antananarivo",email:"clinilaf@blueline.mg",phones:["020 22 603 63","020 22 313 50"]},
+{name:"HOPITALY LOTERANA",address:"Hopitaly Loterana Andranomadio",city:"Antsirabe",email:"",phones:["020 44 481 08"]},
+{name:"HOPITALY LOTERANA ANDRANOMADIO",address:"Hopitaly Loterana Andranomadio Antsirabe I",city:"Antsirabe",email:"",phones:["020 44 485 36"]},
+{name:"MAISON DE RETRAITE D’ANTSIRABE",address:"Route de Tana",city:"Antsirabe",email:"",phones:["020 44 495 96","020 44 483 47"]},
+{name:"S M I D S (DLE MEDECIN CHEF)",address:"",city:"Antsiranana",email:"",phones:["020 82 213 53"]},
+{name:"ANATANIMALANDY",address:"Hôpitaly Loterana Antanimalandy Mahajanga I",city:"Mahajanga",email:"",phones:["020 62 228 39"]},
+{name:"MAISON DE RETRAITE (DLE)",address:"Fir. Ambodimanga Boulevard Labourdonnaise",city:"Toamasina",email:"",phones:["020 53 321 73"]},
+{name:"CENTRE MEDICO-CHIRURGICAL SAINT-DAMIEN PRESSALESIENS DE BEMANEVIKY",address:"Tanambao Mission",city:"Ambanja",email:"",phones:["020 86 503 29"]}
+];
+const rows=document.getElementById("rows"),search=document.getElementById("search"),city=document.getElementById("city"),count=document.getElementById("count");
+[...new Set(businesses.map(x=>x.city))].sort((a,b)=>a.localeCompare(b,"fr")).forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;city.appendChild(o)});
+function cell(tr,label,value,cls){const td=document.createElement("td");td.dataset.label=label;if(cls)td.className=cls;td.textContent=value;tr.appendChild(td);return td}
+function render(){
+ const q=search.value.trim().toLocaleLowerCase("fr"),selected=city.value;
+ const filtered=businesses.filter(b=>(!selected||b.city===selected)&&(!q||[b.name,b.address,b.city,b.email,...b.phones].join(" ").toLocaleLowerCase("fr").includes(q)));
+ rows.replaceChildren();
+ filtered.forEach(b=>{
+  const tr=document.createElement("tr");
+  const name=cell(tr,"Établissement",b.name,"company");
+  const address=cell(tr,"Adresse",b.address||"Non précisée");
+  cell(tr,"Ville",b.city,"city");
+  const contact=document.createElement("td");contact.dataset.label="Contact public";contact.className="contact";
+  if(b.email){const a=document.createElement("a");a.href="mailto:"+b.email;a.textContent=b.email;contact.appendChild(a);contact.appendChild(document.createElement("br"))}
+  if(b.phones.length){b.phones.forEach((p,i)=>{if(i)contact.appendChild(document.createTextNode(" · "));const a=document.createElement("a");a.href="tel:"+p.replace(/[^0-9+]/g,"");a.textContent=p;contact.appendChild(a)})}else if(!b.email)contact.textContent="Non indiqué";
+  tr.appendChild(contact);
+  const src=cell(tr,"Source","Annumada");src.className="source-tag";
+  rows.appendChild(tr);
+ });
+ count.textContent=filtered.length+" établissement(s) affiché(s) sur "+businesses.length+" fiche(s) intégrée(s) dans cette première version.";
+ if(!filtered.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="empty";td.textContent="Aucun établissement ne correspond à votre recherche.";tr.appendChild(td);rows.appendChild(tr)}
+}
+search.addEventListener("input",render);city.addEventListener("change",render);document.getElementById("reset").addEventListener("click",()=>{search.value="";city.value="";render()});render();
+</script>
+</body></html>
