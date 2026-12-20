@@ -1,0 +1,20 @@
+{
+  "name": "Asa & Carrière Madagascar",
+  "short_name": "Asa & Carrière",
+  "description": "Offres d'emploi, services utiles et opportunités professionnelles à Madagascar.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7fb",
+  "theme_color": "#12345a",
+  "icons": [
+    {
+      "src": "/assets/acm-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
