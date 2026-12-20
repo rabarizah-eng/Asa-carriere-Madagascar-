@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#12345a">
 <link rel="icon" type="image/svg+xml" href="/assets/acm-logo.svg">
 <link rel="apple-touch-icon" href="/assets/acm-logo.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="Asa & Carrière Madagascar : offres d'emploi, accompagnement des candidats et visibilité pour les entreprises à Madagascar.">
 <title>Asa & Carrière Madagascar | Emploi & Opportunités</title>
 <style>
@@ -145,23 +149,38 @@ footer{background:#0c2037;color:#c5d3e1;padding:28px 0}.foot-brand{display:flex;
   if([95,96,99].includes(code))return ["Orage","⛈"];
   return ["Conditions variables","🌡"];
  }
+ let cachedVisitorPoint=null;
+ let cachedVisitorLabel=null;
  function getVisitorPosition(){
   return new Promise((resolve,reject)=>{
    if(!("geolocation" in navigator)){reject(new Error("geolocation unavailable"));return;}
    navigator.geolocation.getCurrentPosition(
     position=>resolve({lat:position.coords.latitude,lon:position.coords.longitude}),
     error=>reject(error),
-    {enableHighAccuracy:false,timeout:10000,maximumAge:10*60*1000}
+    {enableHighAccuracy:true,timeout:15000,maximumAge:60*1000}
    );
   });
+ }
+ async function reverseGeocode(point){
+  try{
+   const url="https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+encodeURIComponent(point.lat)+"&lon="+encodeURIComponent(point.lon)+"&zoom=16&addressdetails=1";
+   const response=await fetch(url,{headers:{"Accept":"application/json","Accept-Language":"fr"}});
+   if(!response.ok)throw new Error("geocoding unavailable");
+   const data=await response.json(),a=data.address||{};
+   const area=a.neighbourhood||a.suburb||a.quarter||a.residential||a.village||a.town||a.city_district||a.city||a.municipality;
+   const city=a.city||a.town||a.municipality||a.village||a.county;
+   if(area&&city&&area.toLowerCase()!==city.toLowerCase())return area+" · "+city;
+   return area||city||"Autour de vous";
+  }catch(e){return "Autour de vous";}
  }
  async function loadWeather(){
   tempEl.textContent="…";descEl.textContent="Mise à jour…";
   let point, label;
   try{
    if(cityEl.value==="auto"){
-    point=await getVisitorPosition();
-    label="Votre position";
+    if(!cachedVisitorPoint){cachedVisitorPoint=await getVisitorPosition();cachedVisitorLabel=await reverseGeocode(cachedVisitorPoint);}
+    point=cachedVisitorPoint;
+    label=cachedVisitorLabel||"Autour de vous";
    }else{
     const city=cities[cityEl.value]||cities.toamasina;
     point={lat:city.lat,lon:city.lon};label=city.name;
@@ -173,9 +192,10 @@ footer{background:#0c2037;color:#c5d3e1;padding:28px 0}.foot-brand{display:flex;
    const info=describe(current.weather_code);
    tempEl.textContent=Math.round(current.temperature_2m)+"°C";
    descEl.textContent=info[0];iconEl.textContent=info[1];
-   updatedEl.textContent="Météo actuelle · "+label+" · mise à jour automatique. Position utilisée uniquement pour la météo.";
+   updatedEl.textContent="Météo actuelle · "+label+" · mise à jour automatique. Coordonnées transmises à OpenStreetMap et Open-Meteo, non enregistrées par ACM.";
   }catch(e){
    if(cityEl.value==="auto"){
+    cachedVisitorPoint=null;cachedVisitorLabel=null;
     cityEl.value="toamasina";
     updatedEl.textContent="Géolocalisation refusée ou indisponible : météo de Toamasina affichée. Vous pouvez choisir une autre ville.";
     loadWeather();
