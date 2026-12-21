@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12345a">
+<meta name="description" content="Guide des services publics et démarches administratives à Madagascar, avec liens vers les portails officiels.">
+<title>Services publics à Madagascar | Asa & Carrière Madagascar</title>
+<style>
+:root{--navy:#12345a;--blue:#2463a6;--orange:#f28a00;--ink:#172536;--muted:#607086;--bg:#f3f6fa;--line:#dce4ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Arial,Helvetica,sans-serif}a{color:inherit}.wrap{width:min(1120px,calc(100% - 32px));margin:auto}
+header{background:#fff;border-bottom:4px solid var(--orange)}.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{text-decoration:none;color:var(--navy);font-size:18px;font-weight:900}.brand span{color:var(--orange)}.back{padding:9px 13px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:700;color:var(--navy)}
+.hero{background:linear-gradient(115deg,#102e50,#164d70 68%,#b85d08);color:#fff;padding:44px 0}.kicker{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#ffd19a;font-weight:900}h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:8px 0}.hero p{max-width:800px;color:#e1edf5;margin:0}
+main{padding:34px 0 60px}.intro{max-width:850px;margin:0 auto 24px;text-align:center}.intro h2{color:var(--navy);font-size:24px;margin:0 0 7px}.intro p{color:var(--muted);margin:0}
+.search{display:block;width:100%;max-width:620px;margin:0 auto 24px;padding:14px 16px;border:1px solid #cbd6e2;border-radius:10px;font:inherit;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 6px 20px #12345a08}.card .icon{font-size:25px}.card h3{color:var(--navy);font-size:17px;margin:7px 0}.card p{color:var(--muted);font-size:13px;margin:0 0 13px}.card a{display:inline-block;color:var(--blue);font-weight:800;text-decoration:none;font-size:13px}.card a:hover{text-decoration:underline}
+.portals{margin-top:30px}.portals h2{color:var(--navy);font-size:22px}.portal-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.portal{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}.portal h3{margin:0 0 6px;color:var(--navy);font-size:16px}.portal p{margin:0 0 10px;color:var(--muted);font-size:13px}.portal a{color:var(--blue);font-weight:800;text-decoration:none}
+.notice{margin-top:24px;padding:16px 18px;background:#fff8e9;border:1px solid #f0dfb7;border-radius:10px;color:#70520d;font-size:12px}.notice strong{color:#624600}
+footer{background:#0c2037;color:#c5d3e1;padding:22px 0;font-size:12px}footer .foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-list{grid-template-columns:1fr}.nav{padding:10px 0}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.hero{padding:32px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="/">Asa <span>&</span> Carrière Madagascar</a><a class="back" href="/#services-utiles">← Retour à l'accueil</a></div></header>
+<section class="hero"><div class="wrap"><div class="kicker">Guide citoyen · Madagascar</div><h1>Services publics et démarches administratives</h1><p>Un point de départ pour trouver les informations utiles, les démarches et les portails officiels des administrations malgaches.</p></div></section>
+<main class="wrap">
+<div class="intro"><h2>Trouvez le service dont vous avez besoin</h2><p>Choisissez une catégorie ou recherchez un mot-clé. Les liens vous dirigent vers les organismes et portails concernés.</p></div>
+<input class="search" id="search" type="search" placeholder="Rechercher : passeport, CIN, impôts, fokontany…" aria-label="Rechercher une catégorie">
+<div class="grid" id="cards">
+<article class="card" data-keys="citoyenneté passeport cin carte nationale identité visa"><div class="icon">🪪</div><h3>Identité et citoyenneté</h3><p>Passeport, carte nationale d'identité, visa et informations citoyennes.</p><a href="https://torolalana.gov.mg/fr/services/" target="_blank" rel="noopener noreferrer">Consulter les démarches →</a></article>
+<article class="card" data-keys="état civil naissance mariage décès actes"><div class="icon">📄</div><h3>État civil</h3><p>Actes de naissance, mariage, décès et documents d'état civil.</p><a href="https://torolalana.gov.mg/fr/services/" target="_blank" rel="noopener noreferrer">Consulter les démarches →</a></article>
+<article class="card" data-keys="fokontany certificat commune administration région district"><div class="icon">🏛️</div><h3>Fokontany, communes et administrations</h3><p>Certificats délivrés par le fokontany, informations sur les régions, districts et structures administratives.</p><a href="https://rohi.mef.gov.mg/annuaire/home/listings" target="_blank" rel="noopener noreferrer">Consulter l'annuaire TOROHI (MEF) →</a></article>
+<article class="card" data-keys="santé hôpital ambulance pharmacie garde"><div class="icon">🏥</div><h3>Santé et urgences médicales</h3><p>Informations sur les hôpitaux, ambulances et pharmacies de garde.</p><a href="https://torolalana.gov.mg/fr/services/" target="_blank" rel="noopener noreferrer">Accéder aux services santé →</a></article>
+<article class="card" data-keys="sécurité police gendarmerie incident justice"><div class="icon">🛡️</div><h3>Sécurité et justice</h3><p>Guides en cas d'incident sécuritaire, signalements et informations de sécurité.</p><a href="https://torolalana.gov.mg/fr/services/" target="_blank" rel="noopener noreferrer">Consulter les informations →</a></article>
+<article class="card" data-keys="impôt fiscalité taxe entreprise impôts"><div class="icon">🧾</div><h3>Impôts et fiscalité</h3><p>Informations sur les impôts et les obligations fiscales des entreprises.</p><a href="https://torolalana.gov.mg/fr/services/" target="_blank" rel="noopener noreferrer">Consulter les démarches →</a></article>
+<article class="card" data-keys="permis conduire transport circulation"><div class="icon">🚗</div><h3>Transport et permis de conduire</h3><p>Permis de conduire, certificats et démarches liées au transport.</p><a href="https://torolalana.gov.mg/fr/services/" target="_blank" rel="noopener noreferrer">Consulter les démarches →</a></article>
+<article class="card" data-keys="éducation école epp bacc université formation"><div class="icon">🎓</div><h3>Éducation et formation</h3><p>Informations sur les EPP, résultats du BACC, universités et formations.</p><a href="https://torolalana.gov.mg/fr/services/" target="_blank" rel="noopener noreferrer">Consulter les services →</a></article>
+<article class="card" data-keys="emploi fonction publique cnaps carrière recrutement"><div class="icon">💼</div><h3>Emploi et protection sociale</h3><p>Recrutement dans la fonction publique, informations CNaPS et démarches professionnelles.</p><a href="https://torolalana.gov.mg/fr/services/" target="_blank" rel="noopener noreferrer">Consulter les services →</a></article>
+<article class="card" data-keys="terrain foncier propriété cadastre titre habitat"><div class="icon">🏡</div><h3>Habitat et foncier</h3><p>Informations sur les terrains, le cadastre, les titres et les démarches foncières.</p><a href="https://torolalana.gov.mg/fr/services/" target="_blank" rel="noopener noreferrer">Consulter les démarches →</a></article>
+<article class="card" data-keys="agriculture élevage carte producteur artisanat exportation"><div class="icon">🌱</div><h3>Agriculture, élevage et artisanat</h3><p>Carte producteur, formations artisanales et informations sur l'exportation.</p><a href="https://torolalana.gov.mg/fr/services/" target="_blank" rel="noopener noreferrer">Consulter les services →</a></article>
+<article class="card" data-keys="entreprise création société juridique formalité"><div class="icon">🏢</div><h3>Création d'entreprise</h3><p>Choix de la forme juridique, création de société et informations pour les entrepreneurs.</p><a href="https://torolalana.gov.mg/fr/services/" target="_blank" rel="noopener noreferrer">Consulter les démarches →</a></article>
+</div>
+<section class="portals"><h2>Portails officiels et centres d'information</h2><div class="portal-list">
+<article class="portal"><h3>Torolalana · Portail national des services publics</h3><p>Portail central d'information sur les démarches administratives. Le site affiche des catégories et services dans plusieurs domaines.</p><a href="https://torolalana.gov.mg/fr/" target="_blank" rel="noopener noreferrer">Ouvrir Torolalana →</a></article>
+<article class="portal"><h3>TOROHI · Annuaire administratif du MEF</h3><p>Annuaire des structures du Ministère de l'Économie et des Finances, avec recherche par région et structure. Ce n'est pas un annuaire exhaustif de toutes les administrations.</p><a href="https://rohi.mef.gov.mg/annuaire/home/listings" target="_blank" rel="noopener noreferrer">Ouvrir TOROHI →</a></article>
+<article class="portal"><h3>IVOTORO · Information et orientation administrative</h3><p>Centre d'information et d'orientation pour mieux comprendre les procédures administratives.</p><a href="https://www.ivotoro.mg/" target="_blank" rel="noopener noreferrer">Ouvrir IVOTORO →</a></article>
+<article class="portal"><h3>UGD · Transformation numérique de l'État</h3><p>Présentation des plateformes nationales numériques, dont le portail Torolalana.</p><a href="https://digital.gov.mg/plateformes" target="_blank" rel="noopener noreferrer">Consulter les plateformes →</a></article>
+</div></section>
+<div class="notice"><strong>Important :</strong> Asa & Carrière Madagascar est un relais d'information indépendant, pas une administration publique. Les liens et descriptions sont fournis pour orienter les usagers vers les sources officielles. Les démarches, horaires, contacts et conditions peuvent évoluer : confirmez toujours les informations auprès de l'organisme concerné. Ce répertoire sera enrichi progressivement par région et district ; aucune adresse ou aucun numéro non vérifié ne sera ajouté.</div>
+</main>
+<footer><div class="wrap foot"><span>© Asa & Carrière Madagascar</span><span>Guide informatif · Vérifiez les informations auprès des services concernés</span></div></footer>
+<script>
+const search=document.getElementById("search"),cards=[...document.querySelectorAll("#cards .card")];
+search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase("fr");cards.forEach(card=>{const text=(card.innerText+" "+card.dataset.keys).toLocaleLowerCase("fr");card.hidden=!!q&&!text.includes(q)})});
+</script>
+</body></html>
