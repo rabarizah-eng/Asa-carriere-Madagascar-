@@ -45,7 +45,7 @@ button{border:0;border-radius:9px;padding:11px 14px;background:var(--blue);color
 <div class="field"><label for="notes">Notes de vérification</label><textarea id="notes"></textarea></div>
 <button id="submitButton" type="submit">Enregistrer le CV dans Supabase</button><p id="formMessage" class="message" aria-live="polite"></p><div id="analysisResult"></div></form></section>
 <section id="list" class="panel hidden"><h2>Candidatures enregistrées</h2><div class="grid"><div class="field"><label for="candidateSearch">Rechercher un candidat</label><input id="candidateSearch" type="search" placeholder="Nom, email ou poste..."></div><div class="field"><label for="candidateStatus">Filtrer par statut</label><select id="candidateStatus"><option value="">Tous les statuts</option><option>À vérifier</option><option>Présélectionné</option><option>Retenu</option><option>Refusé</option></select></div></div><p id="candidateCount" class="hint" aria-live="polite"></p><div id="candidateList"><p class="hint">Chargement...</p></div><button id="refreshCandidates" class="secondary" type="button">Actualiser la liste</button></section>
-<section id="offers" class="panel hidden"><h2>Gestion des offres d’emploi</h2><div class="notice">Espace de test : les offres sont enregistrées uniquement dans ce navigateur. Les offres fictives ne sont pas publiées.</div><form id="offerForm"><div class="grid"><div class="field"><label for="offerTitle">Intitulé du poste *</label><input id="offerTitle" required></div><div class="field"><label for="offerCompany">Entreprise *</label><input id="offerCompany" required></div><div class="field"><label for="offerLocation">Lieu *</label><input id="offerLocation" required></div><div class="field"><label for="offerContract">Type de contrat</label><input id="offerContract" value="CDI (simulation)"></div><div class="field"><label for="offerDeadline">Date limite</label><input id="offerDeadline" type="date"></div></div><div class="field"><label for="offerRequired">Diplôme obligatoire</label><textarea id="offerRequired"></textarea></div><div class="field"><label for="offerDesired">Expérience et compétences souhaitées</label><textarea id="offerDesired"></textarea></div><div class="field"><label for="offerDescription">Description de l’offre</label><textarea id="offerDescription"></textarea></div><button type="submit">Enregistrer l’offre fictive</button><p id="offerMessage" class="message" aria-live="polite"></p></form><h2 style="margin-top:22px">Offres enregistrées</h2><div id="offerList"></div></section>
+<section id="offers" class="panel hidden"><h2>Gestion des offres d’emploi</h2><div class="notice">Les offres sont enregistrées dans Supabase. Une offre reste inactive et non publiée tant que vous ne l’activez pas. Cochez « Offre réelle vérifiée » uniquement après contrôle des informations auprès de l’employeur.</div><form id="offerForm"><div class="grid"><div class="field"><label for="offerTitle">Intitulé du poste *</label><input id="offerTitle" required></div><div class="field"><label for="offerCompany">Entreprise *</label><input id="offerCompany" required></div><div class="field"><label for="offerLocation">Lieu *</label><input id="offerLocation" required></div><div class="field"><label for="offerContract">Type de contrat</label><input id="offerContract" value="CDI (simulation)"></div><div class="field"><label for="offerDeadline">Date limite</label><input id="offerDeadline" type="date"></div></div><div class="field"><label for="offerRequired">Diplôme obligatoire</label><textarea id="offerRequired"></textarea></div><div class="field"><label for="offerDesired">Expérience et compétences souhaitées</label><textarea id="offerDesired"></textarea></div><div class="field"><label for="offerDescription">Description de l’offre</label><textarea id="offerDescription"></textarea></div><div class="field"><label><input id="offerReal" type="checkbox" style="width:auto;margin-right:8px">Offre réelle vérifiée auprès de l’employeur</label><label><input id="offerActive" type="checkbox" style="width:auto;margin-right:8px">Activer cette offre</label><p class="hint">Une offre fictive ne peut jamais être activée. L’activation ne la publie pas automatiquement sur la page d’accueil.</p></div><div class="actions"><button id="offerSubmit" type="submit">Enregistrer dans Supabase</button><button id="offerCancel" class="secondary" type="button">Annuler la modification</button></div><p id="offerMessage" class="message" aria-live="polite"></p></form><h2 style="margin-top:22px">Offres enregistrées</h2><div id="offerList"></div></section>
 </div></main><footer><img src="/assets/acm-logo.svg" alt="Logo Asa & Carrière Madagascar" style="width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 8px">Asa & Carrière Madagascar · Version sécurisée de test</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -57,12 +57,12 @@ const s=await client.auth.getSession();session=s.data.session;if(session)await s
 client.auth.onAuthStateChange(async(event,next)=>{session=next;if(event==="PASSWORD_RECOVERY"){$("loginPanel").classList.remove("hidden");$("resetPanel").classList.remove("hidden");$("loginMessage").textContent="Saisissez votre nouveau mot de passe.";}else if(session)await showApp();else showLogin();});
 }catch(e){msg("loginMessage",e.message);}}
 function showLogin(){$("appPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");}
-async function showApp(){if(!session)return showLogin();$("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");ensureDemoOffer();await loadCandidates();}
+async function showApp(){if(!session)return showLogin();$("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");await Promise.all([loadCandidates(),loadOffers()]);}
 $("loginButton").onclick=async()=>{msg("loginMessage","Connexion en cours...",true);const {data,error}=await client.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)return msg("loginMessage",error.message);session=data.session;await showApp();};
 $("forgotButton").onclick=async()=>{const email=$("loginEmail").value.trim();if(!email)return msg("loginMessage","Saisissez d'abord votre adresse email.");const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)return msg("loginMessage",error.message);msg("loginMessage","Si cette adresse est autorisée, un lien de réinitialisation a été envoyé. Vérifiez votre boîte mail.",true);};
 $("updatePasswordButton").onclick=async()=>{const password=$("newPassword").value;if(password.length<8)return msg("loginMessage","Minimum 8 caractères.");const {error}=await client.auth.updateUser({password});if(error)return msg("loginMessage",error.message);$("resetPanel").classList.add("hidden");msg("loginMessage","Mot de passe mis à jour.",true);};
 $("logoutButton").onclick=async()=>{await client.auth.signOut();session=null;showLogin();};
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{if(!b.dataset.tab)return;document.querySelectorAll("#appPanel section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));if(b.dataset.tab==="list")loadCandidates();if(b.dataset.tab==="offers")renderOffers();}));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{if(!b.dataset.tab)return;document.querySelectorAll("#appPanel section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));if(b.dataset.tab==="list")loadCandidates();if(b.dataset.tab==="offers")loadOffers();}));
 function toBase64(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=()=>no(Error("Lecture du fichier impossible"));r.readAsDataURL(f);});}
 $("candidateForm").addEventListener("submit",async e=>{e.preventDefault();const f=$("cv").files[0];if(!f)return;if(f.size>2*1024*1024)return msg("formMessage","Le fichier dépasse 2 Mo.");if(!["pdf","docx"].includes(f.name.toLowerCase().split(".").pop()))return msg("formMessage","Formats acceptés : PDF et DOCX.");
 const b=$("submitButton");b.disabled=true;b.textContent="Lecture et sauvegarde...";$("analysisResult").textContent="";msg("formMessage","Extraction du texte...",true);
@@ -81,12 +81,75 @@ const review=document.createElement("div");review.className="result";review.text
 }
 e.target.reset();
 }catch(err){msg("formMessage","Erreur : "+err.message);}finally{b.disabled=false;b.textContent="Enregistrer le CV dans Supabase";}});
-const demoOffer={id:"demo-technicien-maintenance",title:"Technicien de Maintenance – Test",company:"Société Démo Madagascar",location:"Toamasina",contract:"CDI (simulation)",deadline:"2026-12-31",required:"DTS ou BTS en Génie mécanique / Maintenance industrielle.",desired:"2 ans d’expérience souhaitée en maintenance ; diagnostic, entretien préventif et sécurité.",description:"OFFRE FICTIVE – TEST. Cette annonce est créée uniquement pour vérifier le fonctionnement de l’application. Aucune candidature réelle n’est attendue.",fictive:true};
-function readOffers(){try{return JSON.parse(localStorage.getItem("acm_test_offers")||"[]");}catch{return [];}}
-function saveOffers(items){localStorage.setItem("acm_test_offers",JSON.stringify(items));}
-function renderOffers(){const list=$("offerList");list.replaceChildren();const offers=readOffers();if(!offers.length){const p=document.createElement("p");p.className="hint";p.textContent="Aucune offre enregistrée.";list.appendChild(p);return;}offers.forEach(o=>{const card=document.createElement("div");card.className="item";const title=document.createElement("strong");title.textContent=o.title+" — "+o.company;card.appendChild(title);const tag=document.createElement("span");tag.className="status";tag.textContent="OFFRE FICTIVE – TEST";card.appendChild(tag);const details=document.createElement("p");details.textContent=o.location+" · "+o.contract+" · Date limite : "+(o.deadline||"Non définie");card.appendChild(details);const req=document.createElement("p");req.textContent="Diplôme obligatoire : "+(o.required||"Non précisé");card.appendChild(req);const desired=document.createElement("p");desired.textContent="Souhaité : "+(o.desired||"Non précisé");card.appendChild(desired);const desc=document.createElement("p");desc.className="hint";desc.textContent=o.description||"";card.appendChild(desc);const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="Supprimer";del.onclick=()=>{saveOffers(readOffers().filter(x=>x.id!==o.id));renderOffers();};card.appendChild(del);list.appendChild(card);});}
-$("offerForm").addEventListener("submit",e=>{e.preventDefault();const offer={id:"offer-"+Date.now(),title:$("offerTitle").value.trim(),company:$("offerCompany").value.trim(),location:$("offerLocation").value.trim(),contract:$("offerContract").value.trim(),deadline:$("offerDeadline").value,required:$("offerRequired").value.trim(),desired:$("offerDesired").value.trim(),description:$("offerDescription").value.trim(),fictive:true};const items=readOffers();items.push(offer);saveOffers(items);renderOffers();msg("offerMessage","Offre fictive enregistrée dans ce navigateur uniquement.",true);e.target.reset();});
-function ensureDemoOffer(){const items=readOffers();if(!items.some(o=>o.id===demoOffer.id)){items.unshift(demoOffer);saveOffers(items);}renderOffers();}
+let allOffers=[];
+let editingOfferId=null;
+function offerPayload(){
+ const real=$("offerReal").checked;
+ return {
+  title:$("offerTitle").value.trim(),
+  company:$("offerCompany").value.trim(),
+  location:$("offerLocation").value.trim(),
+  contract_type:$("offerContract").value.trim(),
+  deadline:$("offerDeadline").value||null,
+  mandatory_diploma:true,
+  required_diploma_text:$("offerRequired").value.trim(),
+  desired_skills:$("offerDesired").value.trim(),
+  description:$("offerDescription").value.trim(),
+  is_fictional:!real,
+  is_active:real&&$("offerActive").checked
+ };
+}
+async function offersRequest(method,body){
+ const response=await fetch("/api/offers",{method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:body?JSON.stringify(body):undefined});
+ const result=await response.json();
+ if(!response.ok||!result.success)throw Error(result.error||"Opération sur les offres impossible");
+ return result;
+}
+async function loadOffers(){
+ $("offerList").textContent="Chargement des offres…";
+ try{const result=await offersRequest("GET");allOffers=result.offers||[];renderOffers();}
+ catch(error){$("offerList").textContent="Erreur : "+error.message;}
+}
+function renderOffers(){
+ const list=$("offerList");list.replaceChildren();
+ if(!allOffers.length){const p=document.createElement("p");p.className="hint";p.textContent="Aucune offre enregistrée dans Supabase.";list.appendChild(p);return;}
+ allOffers.forEach(o=>{
+  const card=document.createElement("div");card.className="item";
+  const title=document.createElement("strong");title.textContent=o.title+" — "+o.company;card.appendChild(title);
+  const tag=document.createElement("span");tag.className="status";tag.textContent=o.is_fictional?"OFFRE FICTIVE – TEST":(o.is_active?"OFFRE RÉELLE – ACTIVE":"OFFRE RÉELLE – INACTIVE");card.appendChild(tag);
+  const details=document.createElement("p");details.textContent=o.location+" · "+(o.contract_type||"Contrat non précisé")+" · Date limite : "+(o.deadline||"Non définie");card.appendChild(details);
+  const req=document.createElement("p");req.textContent="Diplôme obligatoire : "+(o.required_diploma_text||"Non précisé");card.appendChild(req);
+  const desired=document.createElement("p");desired.textContent="Souhaité : "+(o.desired_skills||"Non précisé");card.appendChild(desired);
+  const desc=document.createElement("p");desc.className="hint";desc.textContent=o.description||"";card.appendChild(desc);
+  const actions=document.createElement("div");actions.className="actions";
+  const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Modifier";edit.onclick=()=>editOffer(o);actions.appendChild(edit);
+  const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="Supprimer";del.onclick=async()=>{if(!confirm("Supprimer cette offre de façon définitive ?"))return;del.disabled=true;try{await offersRequest("DELETE",{id:o.id});allOffers=allOffers.filter(x=>x.id!==o.id);renderOffers();msg("offerMessage","Offre supprimée de Supabase.",true);}catch(e){alert("Erreur : "+e.message);del.disabled=false;}};actions.appendChild(del);
+  card.appendChild(actions);list.appendChild(card);
+ });
+}
+function editOffer(o){
+ editingOfferId=o.id;
+ $("offerTitle").value=o.title||"";$("offerCompany").value=o.company||"";$("offerLocation").value=o.location||"";
+ $("offerContract").value=o.contract_type||"";$("offerDeadline").value=o.deadline||"";
+ $("offerRequired").value=o.required_diploma_text||"";$("offerDesired").value=o.desired_skills||"";
+ $("offerDescription").value=o.description||"";$("offerReal").checked=!o.is_fictional;$("offerActive").checked=!!o.is_active;
+ $("offerSubmit").textContent="Enregistrer les modifications";
+ $("offerForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function resetOfferForm(){$("offerForm").reset();editingOfferId=null;$("offerSubmit").textContent="Enregistrer dans Supabase";}
+$("offerCancel").addEventListener("click",resetOfferForm);
+$("offerForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=$("offerSubmit");button.disabled=true;
+ try{
+  const payload=offerPayload();
+  if(!payload.title||!payload.company||!payload.location)throw Error("Intitulé, entreprise et lieu sont obligatoires.");
+  const result=await offersRequest(editingOfferId?"PATCH":"POST",editingOfferId?{id:editingOfferId,...payload}:payload);
+  if(editingOfferId){allOffers=allOffers.map(o=>o.id===editingOfferId?result.offer:o);msg("offerMessage","Offre modifiée et enregistrée dans Supabase.",true);}
+  else{allOffers.unshift(result.offer);msg("offerMessage","Offre enregistrée dans Supabase.",true);}
+  resetOfferForm();renderOffers();
+ }catch(error){msg("offerMessage","Erreur : "+error.message);}
+ finally{button.disabled=false;}
+});
 let allCandidates=[];
 function renderCandidates(){const q=$("candidateSearch").value.trim().toLocaleLowerCase("fr");const status=$("candidateStatus").value;const filtered=allCandidates.filter(c=>(!status||c.status===status)&&(!q||[c.full_name,c.email,c.phone,c.desired_position].some(v=>(v||"").toLocaleLowerCase("fr").includes(q))));$("candidateCount").textContent=filtered.length+" candidature(s) affichée(s) sur "+allCandidates.length+" enregistrée(s).";$("candidateList").replaceChildren();if(!filtered.length){const p=document.createElement("p");p.className="hint";p.textContent=allCandidates.length?"Aucun résultat pour ces filtres.":"Aucune candidature enregistrée."; $("candidateList").appendChild(p);return;}filtered.forEach(c=>{const el=document.createElement("div");el.className="item";const h=document.createElement("strong");h.textContent=c.full_name+" — "+c.desired_position;el.appendChild(h);const st=document.createElement("span");st.className="status";st.textContent=c.status;el.appendChild(st);const inf=document.createElement("p");inf.className="hint";inf.textContent=(c.email||"Email non renseigné")+" · "+(c.phone||"Téléphone non renseigné")+" · "+new Date(c.created_at).toLocaleString("fr-FR");el.appendChild(inf);
 const credentialLines = String(c.extracted_text || "").split(/\\r?\\n/).map(line => line.replace(/\\s+/g, " ").trim()).filter(line => line.length >= 4 && line.length <= 240 && /\\b(dipl[oô]me|certificat|attestation|licence|master|bachelor|doctorat|bts|dts|dut|cap|bepc|baccalaur[eé]at|formation qualifiante|titre professionnel)\\b/i.test(line)).slice(0, 30);
