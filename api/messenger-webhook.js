@@ -173,6 +173,47 @@ async function handleCandidateMessage(supabase, psid, text, offerId) {
   await sendText(psid, "La session est terminée. Ouvrez à nouveau le lien de l’offre pour recommencer.");
 }
 
+
+const ACM_SITE = "https://asa-carriere-madagascar-mpgy0buyv-rabarizah-6357.vercel.app";
+const GENERAL_MENU = "Bonjour et bienvenue chez Asa & Carrière Madagascar !\n\nJe suis l’assistant d’orientation ACM. Choisissez un sujet :\n\n1️⃣ Trouver un emploi\n2️⃣ Préparer ou déposer un CV\n3️⃣ Entreprise / recrutement\n4️⃣ Partenariat\n5️⃣ Services publics et démarches\n6️⃣ Santé et pharmacies de garde\n7️⃣ Autre question\n\nRépondez simplement par le numéro correspondant. Vous pouvez écrire MENU à tout moment.";
+
+async function handleGeneralMessage(psid, text) {
+  const value = String(text || "").trim().toLowerCase();
+  if (!value || /^(bonjour|salut|hello|hi|menu|start|commencer|aide|help)$/i.test(value)) {
+    await sendText(psid, GENERAL_MENU);
+    return;
+  }
+  if (/^(1|emploi|travail|offre|offres|job)$/i.test(value)) {
+    await sendText(psid, "Pour consulter les opportunités, retrouvez les annonces publiées sur notre page Facebook Asa & Carrière Madagascar : https://www.facebook.com/share/1BSJ3Ph62i/\n\nLisez chaque annonce et contactez directement l’employeur avec les coordonnées indiquées. ACM relaie les opportunités et ne garantit pas la sélection.");
+    return;
+  }
+  if (/^(2|cv|candidature|candidat)$/i.test(value)) {
+    await sendText(psid, "Pour préparer votre candidature :\n1. Préparez un CV à jour.\n2. Lisez les critères de l’offre.\n3. Suivez le canal de candidature indiqué par l’employeur.\n\n⚠️ Le dépôt sécurisé de CV directement dans ce Bot n’est pas encore activé. N’envoyez pas de document personnel ici pour le moment.\n\nÉcrivez MENU pour revenir aux rubriques.");
+    return;
+  }
+  if (/^(3|entreprise|recruteur|recrutement)$/i.test(value)) {
+    await sendText(psid, "Vous représentez une entreprise ? Asa & Carrière Madagascar peut étudier une demande de diffusion d’offre et présenter ses solutions RH en développement.\n\nContact : Rabarizah@gmail.com\nEspace client : " + ACM_SITE + "/client.html\n\nLes outils de présélection et les espaces RH sont encore en développement.");
+    return;
+  }
+  if (/^(4|partenariat|partenaire)$/i.test(value)) {
+    await sendText(psid, "Merci pour votre intérêt pour un partenariat avec Asa & Carrière Madagascar. Présentez votre organisation, votre objectif et le type de collaboration envisagé par e-mail : Rabarizah@gmail.com\n\nInformations : " + ACM_SITE + "/#partenaires");
+    return;
+  }
+  if (/^(5|service public|services publics|administration|démarche|demarche)$/i.test(value)) {
+    await sendText(psid, "Le guide ACM rassemble des liens vers des portails et informations administratives. Consultez : " + ACM_SITE + "/services-publics.html\n\nVérifiez toujours les formalités, pièces et horaires auprès du service officiel concerné. ACM est un relais d’information indépendant.");
+    return;
+  }
+  if (/^(6|santé|sante|pharmacie|pharmacies|hôpital|hopital)$/i.test(value)) {
+    await sendText(psid, "Consultez les rubriques santé et pharmacies de garde sur le site ACM : " + ACM_SITE + "/#pharmacies\n\nLes gardes peuvent changer : appelez la pharmacie avant de vous déplacer. En urgence à Madagascar, les numéros nationaux affichés sur le site sont 930 (BNGRC), 117 (police) et 118 (pompiers).");
+    return;
+  }
+  if (/^(7|autre|autre question)$/i.test(value)) {
+    await sendText(psid, "Écrivez votre question en quelques phrases. Je peux vous orienter vers les rubriques ACM. Pour une réponse plus précise, indiquez le sujet et la ville ou région concernée.\n\nÉcrivez MENU pour revoir les rubriques.");
+    return;
+  }
+  await sendText(psid, "Merci pour votre message. Pour le moment, je peux vous orienter vers les rubriques principales d’ACM. Choisissez un numéro ou écrivez MENU pour afficher la liste. Les questions libres ne sont pas encore traitées par une IA générative.");
+}
+
 async function processEvent(supabase, event) {
   const psid = event?.sender?.id;
   if (!psid || event?.message?.is_echo) return;
@@ -183,13 +224,12 @@ async function processEvent(supabase, event) {
     if (error) throw error;
   }
   const referral = event?.referral?.ref || event?.message?.referral?.ref || "";
-  const offerId = referral.startsWith("offer:") ? referral.slice(6) : DEMO_OFFER_ID;
   const text = event?.message?.text || event?.postback?.title || event?.postback?.payload || "";
-  if (!text && !referral) {
-    await sendText(psid, "Bonjour ! Pour commencer une présélection, ouvrez le lien de l’offre d’emploi Asa & Carrière Madagascar.");
+  if (referral.startsWith("offer:")) {
+    await handleCandidateMessage(supabase, psid, text, referral.slice(6));
     return;
   }
-  await handleCandidateMessage(supabase, psid, text, offerId);
+  await handleGeneralMessage(psid, text);
 }
 
 export default async function handler(req, res) {
