@@ -175,7 +175,7 @@ async function handleCandidateMessage(supabase, psid, text, offerId) {
 
 
 const ACM_SITE = "https://asa-carriere-madagascar-mpgy0buyv-rabarizah-6357.vercel.app";
-const GENERAL_MENU = "Tongasoa eto amin’ny Asa & Carrière Madagascar!\\n\\nInona no ilainao? Safidio eto ambany azafady :\\n\\n1️⃣ Handefa CV sy Lettre de Motivation\\n2️⃣ Fanontaniana momba ny offre\\n3️⃣ Hijery offre d’emploi vaovao\\n4️⃣ Mahakasika ny page Asa & Carrière Madagascar\\n\\nValio amin’ny isa 1, 2, 3 na 4. Manorata MENU raha hiverina eto.";
+const GENERAL_MENU = "Tongasoa eto amin’ny Asa & Carrière Madagascar!\n\nInona no ilainao? Safidio eto ambany azafady :\n\n1️⃣ Service CV sy Lettre de Motivation\n2️⃣ Fanontaniana momba ny offre\n3️⃣ Hijery offre d’emploi vaovao\n4️⃣ Mahakasika ny page Asa & Carrière Madagascar\n\nValio amin’ny isa 1, 2, 3 na 4. Manorata MENU raha hiverina eto.";
 
 async function handleGeneralMessage(psid, text) {
   const value = String(text || "").trim().toLowerCase();
@@ -184,7 +184,7 @@ async function handleGeneralMessage(psid, text) {
     return;
   }
   if (/^(1|cv|candidature|lettre de motivation|lm)$/i.test(value)) {
-    await sendText(psid, "Pour préparer votre candidature, mettez votre CV à jour et préparez une lettre de motivation adaptée à l’offre. Suivez ensuite le canal de candidature indiqué dans l’annonce.\\n\\nLe dépôt sécurisé de CV directement dans Messenger n’est pas encore activé. N’envoyez pas de document personnel ici pour le moment.\\n\\nÉcrivez MENU pour revenir au menu.");
+    await sendText(psid, "SERVICE CV & LETTRE DE MOTIVATION — ASA & CARRIÈRE MADAGASCAR\n\nCV professionnel ATS-friendly : 5 000 Ar\nLettre de Motivation adaptée à l’offre : 3 000 Ar\nPack CV + Lettre de Motivation : 8 000 Ar\n\nNos CV sont sobres, propres, professionnels et faciles à lire, sans couleurs excessives. Le contenu est adapté au poste et à l’offre visée, sans inventer de diplôme ni d’expérience.\n\nPour le moment, l’envoi sécurisé des documents directement dans Messenger n’est pas encore activé. Écrivez MENU pour revenir aux choix.");
     return;
   }
   if (/^(2|offre|question|question sur une offre)$/i.test(value)) {
