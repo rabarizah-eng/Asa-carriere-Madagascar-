@@ -233,7 +233,8 @@ export default async function handler(req, res) {
     const mode = query["hub.mode"] || query["hub[mode]"];
     const token = query["hub.verify_token"] || query["hub[verify_token]"];
     const challenge = query["hub.challenge"] || query["hub[challenge]"];
-    if (mode === "subscribe" && token && token === process.env.MESSENGER_VERIFY_TOKEN && challenge) {
+    const expectedToken = String(process.env.MESSENGER_VERIFY_TOKEN || "").trim();
+    if (mode === "subscribe" && String(token || "").trim() && expectedToken && String(token).trim() === expectedToken && challenge) {
       return res.status(200).send(challenge);
     }
     return res.status(403).send("Verification failed");
