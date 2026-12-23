@@ -44,16 +44,16 @@ function getReply(input) {
   const value = String(input || "").trim().toLowerCase();
   if (!value || /^(bonjour|salut|hello|hi|menu|start|commencer|aide|help)$/.test(value)) return MENU;
 
-  if (/^(1|cv|candidature|lettre de motivation|lm)$/.test(value)) {
+  if (/^(1|cv|candidature|lettre de motivation|lm|acm_menu_cv_lm)$/.test(value)) {
     return "SERVICE CV & LETTRE DE MOTIVATION — ASA & CARRIÈRE MADAGASCAR\n\nCV professionnel ATS-friendly : 5 000 Ar\nLettre de Motivation adaptée à l’offre : 3 000 Ar\nPack CV + Lettre de Motivation : 8 000 Ar\n\nNos CV sont sobres, professionnels et adaptés au poste, sans inventer de diplôme ni d’expérience. Pour demander ce service, précisez le poste visé et envoyez vos documents lorsque l’administrateur vous l’indique.\n\nÉcrivez MENU pour revenir aux choix.";
   }
-  if (/^(2|offre|question|question sur une offre)$/.test(value)) {
+  if (/^(2|offre|question|question sur une offre|acm_menu_question_offre)$/.test(value)) {
     return "Envoyez le titre de l’offre ou une capture de l’annonce, puis posez votre question. Les informations qui ne figurent pas dans l’annonce seront vérifiées par un administrateur ; nous n’inventons pas de salaire, de condition ni de contact.\n\nÉcrivez MENU pour revenir aux choix.";
   }
-  if (/^(3|offres|offre nouvelle|offres nouvelles|emploi|travail|job)$/.test(value)) {
+  if (/^(3|offres|offre nouvelle|offres nouvelles|emploi|travail|job|acm_menu_nouvelles_offres)$/.test(value)) {
     return "Pour consulter les offres récentes, ouvrez la page Facebook Asa & Carrière Madagascar : " + PAGE_URL + "\n\nVérifiez la date de publication et les coordonnées de chaque annonce. ACM relaie les opportunités ; les candidatures se font directement auprès de l’employeur.\n\nÉcrivez MENU pour revenir aux choix.";
   }
-  if (/^(4|page|asa|carrière|carriere|information|informations)$/.test(value)) {
+  if (/^(4|page|asa|carrière|carriere|information|informations|acm_menu_infos_page)$/.test(value)) {
     return "Asa & Carrière Madagascar partage des offres d’emploi, des conseils et des opportunités. Nous ne sommes pas l’employeur et ne garantissons pas la sélection. Contactez directement l’entreprise via les coordonnées publiées dans l’annonce. Ne payez jamais quelqu’un pour obtenir un emploi.\n\nÉcrivez MENU pour revenir aux choix.";
   }
   return "Merci pour votre message. Je n’ai pas encore de réponse vérifiée à cette question. Elle sera transmise à l’administrateur d’Asa & Carrière Madagascar. Écrivez MENU pour afficher les choix.";
@@ -62,7 +62,7 @@ function getReply(input) {
 async function processEvent(event) {
   const psid = event?.sender?.id;
   if (!psid || event?.message?.is_echo) return;
-  const input = event?.message?.text || event?.postback?.title || event?.postback?.payload || "";
+  const input = event?.postback?.payload || event?.message?.text || event?.postback?.title || "";
   await sendText(psid, getReply(input));
 }
 
@@ -99,6 +99,7 @@ export default async function handler(req, res) {
 
     for (const entry of body.entry || []) {
       for (const event of entry.messaging || []) {
+        console.info("ACM Messenger event received:", event?.postback ? "postback" : event?.message ? "message" : "other");
         try {
           await processEvent(event);
         } catch (error) {
