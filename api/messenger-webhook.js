@@ -49,19 +49,19 @@ async function getOffer(supabase, requestedId) {
 
 function isYes(value) {
   const answer = String(value || "").trim();
-  return /\\b(dts|bts)\\b/i.test(answer)
-    || /^(oui|yes)\\b/i.test(answer)
-    || /\\b(j'ai|je possède|titulaire)\\b/i.test(answer);
+  return /\b(dts|bts)\b/i.test(answer)
+    || /^(oui|yes)\b/i.test(answer)
+    || /\b(j'ai|je possède|titulaire)\b/i.test(answer);
 }
 function isNo(value) {
   const answer = String(value || "").trim();
-  return /^(non|aucun|aucune|sans diplôme|je n'ai aucun diplôme|je n'ai pas de diplôme|je ne possède pas de diplôme)\\b/i.test(answer);
+  return /^(non|aucun|aucune|sans diplôme|je n'ai aucun diplôme|je n'ai pas de diplôme|je ne possède pas de diplôme)\b/i.test(answer);
 }
 function isRelevantSpecialty(value) {
   return /(m[eé]canique|maintenance|industriel|g[eé]nie m[eé]ca)/i.test(value);
 }
 function isClearlyUnrelated(value) {
-  return /\\b(comptabilit[eé]|droit|marketing|tourisme|informatique|communication|lettres)\\b/i.test(value)
+  return /\b(comptabilit[eé]|droit|marketing|tourisme|informatique|communication|lettres)\b/i.test(value)
     && !isRelevantSpecialty(value);
 }
 
@@ -89,7 +89,7 @@ async function startOrLoadSession(supabase, psid, offerId) {
     .upsert(initial, { onConflict: "psid" }).select("*").single();
   if (error) throw error;
   await sendText(psid,
-    `Bonjour et bienvenue sur Asa & Carrière Madagascar.\\n\\nOffre : ${offer.title} — ${offer.location}.\\n\\nCette présélection est un test. Nous allons vérifier uniquement les critères obligatoires.\\n\\nQuestion 1/5 : Possédez-vous déjà le diplôme obligatoire indiqué dans l’offre : ${offer.required_diploma_text} ? Répondez Oui, Non ou À préciser.`);
+    `Bonjour et bienvenue sur Asa & Carrière Madagascar.\n\nOffre : ${offer.title} — ${offer.location}.\n\nCette présélection est un test. Nous allons vérifier uniquement les critères obligatoires.\n\nQuestion 1/5 : Possédez-vous déjà le diplôme obligatoire indiqué dans l’offre : ${offer.required_diploma_text} ? Répondez Oui, Non ou À préciser.`);
   return { session, offer, justStarted: true };
 }
 
@@ -166,7 +166,7 @@ async function handleCandidateMessage(supabase, psid, text, offerId) {
   if (session.current_step === "availability") {
     answers.availability = answer;
     await updateSession(supabase, psid, { answers, screening_status: "prequalified", current_step: "finished" });
-    await sendText(psid, "Merci. Vous avez passé le premier filtre déclaratif pour cette offre. Ce résultat n’est pas une décision d’embauche et les diplômes devront être vérifiés par un humain.\\n\\nIMPORTANT : le dépôt sécurisé du CV et de la lettre de motivation n’est pas encore activé dans cette version de test. N’envoyez pas de document sensible ici pour le moment.");
+    await sendText(psid, "Merci. Vous avez passé le premier filtre déclaratif pour cette offre. Ce résultat n’est pas une décision d’embauche et les diplômes devront être vérifiés par un humain.\n\nIMPORTANT : le dépôt sécurisé du CV et de la lettre de motivation n’est pas encore activé dans cette version de test. N’envoyez pas de document sensible ici pour le moment.");
     return;
   }
 
@@ -175,7 +175,7 @@ async function handleCandidateMessage(supabase, psid, text, offerId) {
 
 
 const ACM_SITE = "https://asa-carriere-madagascar-mpgy0buyv-rabarizah-6357.vercel.app";
-const GENERAL_MENU = "Tongasoa eto amin’ny Asa & Carrière Madagascar!\\n\\nInona no ilainao? Safidio eto ambany azafady :\\n\\n1️⃣ Service CV sy Lettre de Motivation\\n2️⃣ Fanontaniana momba ny offre\\n3️⃣ Hijery offre d’emploi vaovao\\n4️⃣ Mahakasika ny page Asa & Carrière Madagascar\\n\\nValio amin’ny isa 1, 2, 3 na 4. Manorata MENU raha hiverina eto.";
+const GENERAL_MENU = "Tongasoa eto amin’ny Asa & Carrière Madagascar!\n\nInona no ilainao? Safidio eto ambany azafady :\n\n1️⃣ Service CV sy Lettre de Motivation\n2️⃣ Fanontaniana momba ny offre\n3️⃣ Hijery offre d’emploi vaovao\n4️⃣ Mahakasika ny page Asa & Carrière Madagascar\n\nValio amin’ny isa 1, 2, 3 na 4. Manorata MENU raha hiverina eto.";
 
 async function handleGeneralMessage(psid, text) {
   const value = String(text || "").trim().toLowerCase();
@@ -184,7 +184,7 @@ async function handleGeneralMessage(psid, text) {
     return;
   }
   if (/^(1|cv|candidature|lettre de motivation|lm)$/i.test(value)) {
-    await sendText(psid, "SERVICE CV & LETTRE DE MOTIVATION — ASA & CARRIÈRE MADAGASCAR\\n\\nCV professionnel ATS-friendly : 5 000 Ar\\nLettre de Motivation adaptée à l’offre : 3 000 Ar\\nPack CV + Lettre de Motivation : 8 000 Ar\\n\\nNos CV sont sobres, propres, professionnels et faciles à lire, sans couleurs excessives. Le contenu est adapté au poste et à l’offre visée, sans inventer de diplôme ni d’expérience.\\n\\nPour le moment, l’envoi sécurisé des documents directement dans Messenger n’est pas encore activé. Écrivez MENU pour revenir aux choix.");
+    await sendText(psid, "SERVICE CV & LETTRE DE MOTIVATION — ASA & CARRIÈRE MADAGASCAR\n\nCV professionnel ATS-friendly : 5 000 Ar\nLettre de Motivation adaptée à l’offre : 3 000 Ar\nPack CV + Lettre de Motivation : 8 000 Ar\n\nNos CV sont sobres, propres, professionnels et faciles à lire, sans couleurs excessives. Le contenu est adapté au poste et à l’offre visée, sans inventer de diplôme ni d’expérience.\n\nPour le moment, l’envoi sécurisé des documents directement dans Messenger n’est pas encore activé. Écrivez MENU pour revenir aux choix.");
     return;
   }
   if (/^(2|offre|question|question sur une offre)$/i.test(value)) {
@@ -222,14 +222,14 @@ async function processEvent(supabase, event) {
 
 export default async function handler(req, res) {
   if (req.method === "GET") {
-    // Parse the raw URL as well as Vercel's req.query: dotted/bracketed Meta
-    // parameters can be represented differently by adapters and test clients.
-    let parsed = {};
+    // Read Meta's dotted/bracketed query parameters from the raw URL as a fallback
+    // to Vercel's parsed req.query, which can differ between adapters.
+    let rawParams = {};
     try {
-      const url = new URL(req.url, `https://${req.headers.host || "localhost"}`);
-      parsed = Object.fromEntries(url.searchParams.entries());
+      const parsedUrl = new URL(req.url, `https://${req.headers.host || "localhost"}`);
+      rawParams = Object.fromEntries(parsedUrl.searchParams.entries());
     } catch {}
-    const query = { ...parsed, ...(req.query || {}) };
+    const query = { ...rawParams, ...(req.query || {}) };
     const mode = query["hub.mode"] || query["hub[mode]"];
     const token = query["hub.verify_token"] || query["hub[verify_token]"];
     const challenge = query["hub.challenge"] || query["hub[challenge]"];
