@@ -1,7 +1,24 @@
+import { timingSafeEqual } from "node:crypto";
+
 export default async function handler(req, res) {
-  if (req.method !== "GET") {
-    res.setHeader("Allow", "GET");
+  // This endpoint changes the Page's persistent menu, so it must never be public.
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
     return res.status(405).send("Method not allowed");
+  }
+
+  const expected = String(process.env.MESSENGER_VERIFY_TOKEN || "");
+  const authorization = String(req.headers.authorization || "");
+  const supplied = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  const expectedBuffer = Buffer.from(expected);
+  const suppliedBuffer = Buffer.from(supplied);
+
+  if (
+    !expected ||
+    suppliedBuffer.length !== expectedBuffer.length ||
+    !timingSafeEqual(suppliedBuffer, expectedBuffer)
+  ) {
+    return res.status(401).json({ ok: false, error: "Unauthorized" });
   }
 
   const token = process.env.MESSENGER_PAGE_ACCESS_TOKEN;
