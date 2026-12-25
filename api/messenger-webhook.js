@@ -56,13 +56,17 @@ function getReply(input) {
   if (/^(4|page|asa|carrière|carriere|information|informations|acm_menu_infos_page)$/.test(value)) {
     return "Asa & Carrière Madagascar partage des offres d’emploi, des conseils et des opportunités. Nous ne sommes pas l’employeur et ne garantissons pas la sélection. Contactez directement l’entreprise via les coordonnées publiées dans l’annonce. Ne payez jamais quelqu’un pour obtenir un emploi.\n\nÉcrivez MENU pour revenir aux choix.";
   }
-  return "Merci pour votre message. Je n’ai pas encore de réponse vérifiée à cette question. Elle sera transmise à l’administrateur d’Asa & Carrière Madagascar. Écrivez MENU pour afficher les choix.";
+  return "Merci pour votre message. Je n’ai pas encore de réponse vérifiée à cette question. Pour le moment, ce bot ne transmet pas automatiquement les messages à l’administrateur. Écrivez directement à la page Asa & Carrière Madagascar pour obtenir une vérification humaine. Écrivez MENU pour afficher les choix.";
 }
 
 async function processEvent(event) {
   const psid = event?.sender?.id;
   if (!psid || event?.message?.is_echo) return;
+
+  // Ignore delivery/read/typing events; only answer an actual text or postback.
   const input = event?.postback?.payload || event?.message?.text || event?.postback?.title || "";
+  if (!input) return;
+
   await sendText(psid, getReply(input));
 }
 
