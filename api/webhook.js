@@ -1,13 +1,13 @@
-const VERIFY_TOKEN = process.env.META_VERIFY_TOKEN || "asa-carriere-123";
+const VERIFY_TOKEN = process.env.MESSENGER_VERIFY_TOKEN || "asa-carriere-123";
 const GRAPH_API_VERSION = process.env.META_GRAPH_API_VERSION || "v26.0";
 
 const DEFAULT_REPLY =
   "Miarahaba anao! Tongasoa eto amin'ny Asa & Carrière Madagascar. Voaray ny hafatrao. Raha mitady asa ianao dia araho hatrany ny pejy mba hahitanao ireo tolotr'asa voamarina. Raha mila fanampiana momba ny CV ianao dia lazao anay izay ilainao. Misaotra!";
 
 async function sendMessengerReply(recipientId, text) {
-  const pageAccessToken = process.env.PAGE_ACCESS_TOKEN;
+  const pageAccessToken = process.env.MESSENGER_PAGE_ACCESS_TOKEN;
   if (!pageAccessToken) {
-    console.error("Missing PAGE_ACCESS_TOKEN environment variable.");
+    console.error("Missing MESSENGER_PAGE_ACCESS_TOKEN environment variable.");
     return;
   }
 
