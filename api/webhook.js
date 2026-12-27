@@ -210,6 +210,119 @@ async function sendMessengerMenu(recipientId) {
   });
 }
 
+
+async function acmDb(path, options = {}) {
+  const base = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!base || !key) throw new Error("Supabase Preview config missing");
+  const response = await fetch(base + "/rest/v1/" + path, {
+    method: options.method || "GET",
+    headers: {
+      apikey: key,
+      Authorization: "Bearer " + key,
+      "Content-Type": "application/json",
+      Prefer: options.prefer || "return=representation"
+    },
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error("Supabase " + response.status + ": " + text.slice(0,250));
+  return text ? JSON.parse(text) : [];
+}
+
+async function startCvIntake(psid) {
+  await acmDb("acm_messenger_sessions?on_conflict=psid", {
+    method: "POST", prefer: "resolution=merge-duplicates,return=representation",
+    body: { psid, stage: "full_name", data: {}, updated_at: new Date().toISOString() }
+  });
+  await sendMessengerReply(psid, { text: "Tsara! Hanangona tsikelikely ny mombamomba anao izahay. Tsy mamorona CV ho azy ny bot; alefa amin'ny administrateur aloha ny fangatahanao.\\n\\n1/5 — Inona ny anaranao feno? (Soraty ANNULER raha hijanona.)" });
+}
+
+async function continueCvIntake(psid, message) {
+  const rows = await acmDb("acm_messenger_sessions?psid=eq." + encodeURIComponent(psid) + "&select=*");
+  const session = rows[0];
+  if (!session) return false;
+  const value = String(message || "").trim();
+  if (!value) return true;
+  if (/^(annuler|cancel|ajanony)$/i.test(value)) {
+    await acmDb("acm_messenger_sessions?psid=eq." + encodeURIComponent(psid), { method: "DELETE" });
+    await sendMessengerReply(psid, { text: "Najanona ny fangatahanao. Raha hanomboka indray dia safidio CV + LETTRE." });
+    return true;
+  }
+  const data = session.data || {};
+  const steps = {
+    full_name: ["full_name", "email", "2/5 — Inona ny email-nao? (Soraty TSY MANANA raha tsy manana.)"],
+    email: ["email", "phone", "3/5 — Inona ny numéro téléphone-nao?"],
+    phone: ["phone", "desired_position", "4/5 — Inona ny asa na poste kendrenao?"],
+    desired_position: ["desired_position", "notes", "5/5 — Lazao fohifohy ny traikefanao na izay tianao hasongadina. (Soraty TSIA raha tsy misy.)"]
+  };
+  if (session.stage === "notes") {
+    data.notes = /^(tsia|non|aucun)$/i.test(value) ? "" : value;
+    const saved = await acmDb("acm_cv_requests", { method: "POST", body: {
+      psid: psid, full_name: data.full_name, email: /^(tsy manana|non|aucun)$/i.test(data.email || "") ? null : (data.email || null),
+      phone: data.phone, desired_position: data.desired_position, notes: data.notes, status: "pending_admin"
+    }});
+    await acmDb("acm_messenger_sessions?psid=eq." + encodeURIComponent(psid), { method: "DELETE" });
+    await sendMessengerReply(psid, { text: "Voaray ny fangatahanao! Miandry ny fanekena avy amin'ny administrateur izy izao. Aza mandoa vola aloha." });
+    const admin = process.env.ACM_ADMIN_PSID;
+    if (admin && saved[0]) {
+      const r = saved[0];
+      await sendMessengerReply(admin, { attachment: { type: "template", payload: {
+        template_type: "button",
+        text: "FANGATAHANA CV + LETTRE #" + r.id + "\\nAnarana: " + data.full_name + "\\nEmail: " + (data.email || "Tsy misy") + "\\nTéléphone: " + data.phone + "\\nAsa kendrena: " + data.desired_position + "\\nFanamarihana: " + (data.notes || "Tsy misy"),
+        buttons: [
+          { type: "postback", title: "ACCEPTER", payload: "ACM_CV_APPROVE:" + r.id },
+          { type: "postback", title: "REFUSER", payload: "ACM_CV_REJECT:" + r.id }
+        ]
+      }}});
+    } else {
+      console.error("ACM_ADMIN_PSID missing; request stored but no Messenger admin alert.");
+    }
+    return true;
+  }
+  const step = steps[session.stage];
+  if (!step) return false;
+  data[step[0]] = value;
+  await acmDb("acm_messenger_sessions?on_conflict=psid", {
+    method: "POST", prefer: "resolution=merge-duplicates,return=representation",
+    body: { psid: psid, stage: step[1], data: data, updated_at: new Date().toISOString() }
+  });
+  await sendMessengerReply(psid, { text: step[2] });
+  return true;
+}
+
+async function handleCvApproval(senderId, payload) {
+  const match = String(payload || "").match(/^ACM_CV_(APPROVE|REJECT):([0-9a-f-]+)$/i);
+  if (!match) return false;
+  if (!process.env.ACM_ADMIN_PSID || senderId !== process.env.ACM_ADMIN_PSID) {
+    await sendMessengerReply(senderId, { text: "Tsy nahazo alalana hanao izany ianao." });
+    return true;
+  }
+  const id = match[2];
+  const rows = await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id) + "&select=*");
+  const request = rows[0];
+  if (!request || request.status !== "pending_admin") {
+    await sendMessengerReply(senderId, { text: "Tsy hita na efa nokarakaraina io fangatahana io." });
+    return true;
+  }
+  if (match[1].toUpperCase() === "REJECT") {
+    await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { status: "rejected", reviewed_at: new Date().toISOString() } });
+    await sendMessengerReply(request.psid, { text: "Miala tsiny, tsy nekena ny fangatahanao amin'izao fotoana izao. Misaotra anao." });
+    await sendMessengerReply(senderId, { text: "Voarakitra: nolavina ilay fangatahana." });
+  } else {
+    await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { status: "awaiting_payment", reviewed_at: new Date().toISOString() } });
+    const number = process.env.ACM_ORANGE_MONEY_NUMBER;
+    const holder = process.env.ACM_ORANGE_MONEY_HOLDER || "Asa & Carrière Madagascar";
+    if (number) {
+      await sendMessengerReply(request.psid, { text: "Nekena ny fangatahanao!\\nOrange Money: " + number + "\\nAnarana: " + holder + "\\nAlefaso eto ny porofo fandoavana. Hanamarina izany ny administrateur vao manomboka ny fanamboarana CV + Lettre." });
+    } else {
+      await sendMessengerReply(request.psid, { text: "Nekena ny fangatahanao! Hifandray aminao ny administrateur handefa ny toromarika momba ny Orange Money." });
+    }
+    await sendMessengerReply(senderId, { text: number ? "Nekena ilay fangatahana ary nalefa ny toromarika Orange Money." : "Nekena ilay fangatahana, saingy mbola tsy voapetraka ny numéro Orange Money ao amin'ny Preview." });
+  }
+  return true;
+}
+
 async function processWebhook(body) {
   if (body?.object !== "page" || !Array.isArray(body.entry)) return;
   const tasks = [];
@@ -220,8 +333,14 @@ async function processWebhook(body) {
       if (!senderId || event?.message?.is_echo || event?.message?.is_deleted) continue;
 
       const option = getOption(event);
+      const payload = event?.postback?.payload || event?.message?.quick_reply?.payload;
+      if (payload && await handleCvApproval(senderId, payload)) continue;
       if (option === "jobs") {
         tasks.push(sendJobsReply(senderId));
+        continue;
+      }
+      if (option === "cv") {
+        tasks.push(startCvIntake(senderId));
         continue;
       }
       if (option) {
@@ -231,8 +350,14 @@ async function processWebhook(body) {
 
       const message = event?.message;
       if (!message || (!message.text && !message.attachments?.length)) continue;
-      tasks.push(sendMessengerReply(senderId, { text: MENU_TEXT }));
-      tasks.push(sendMessengerMenu(senderId));
+      if (message.text) {
+        tasks.push((async () => {
+          const handled = await continueCvIntake(senderId, message.text);
+          if (!handled) { await sendMessengerReply(senderId, { text: MENU_TEXT }); await sendMessengerMenu(senderId); }
+        })());
+      } else {
+        tasks.push(sendMessengerReply(senderId, { text: "Voaray ny fichier. Tohizo aloha ny fanomezana ny mombamomba anao." }));
+      }
     }
   }
   await Promise.allSettled(tasks);
