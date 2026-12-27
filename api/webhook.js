@@ -1,5 +1,7 @@
 const VERIFY_TOKEN = process.env.MESSENGER_VERIFY_TOKEN || "asa-carriere-123";
 const GRAPH_API_VERSION = process.env.META_GRAPH_API_VERSION || "v26.0";
+const META_PAGE_ID = process.env.META_PAGE_ID || "1233592619840764";
+const MADAGASCAR_OFFSET_MS = 3 * 60 * 60 * 1000;
 
 const MENU_TEXT =
   "Miarahaba anao! Tongasoa eto amin'ny Asa & Carrière Madagascar. 😊\nSafidio izay fanampiana ilainao:";
@@ -10,38 +12,112 @@ const MENU_ELEMENTS = [
     subtitle: "Jereo ireo tolotr'asa sy ny fomba fandefasana candidature.",
     image_url:
       "https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=640&h=360&fit=crop&auto=format&q=70",
-    buttons: [
-      { type: "postback", title: "Hijery", payload: "ACM_MENU_JOBS" },
-    ],
+    buttons: [{ type: "postback", title: "Hijery", payload: "ACM_MENU_JOBS" }],
   },
   {
     title: "📄 CV + LETTRE",
     subtitle: "Fanampiana amin'ny CV sy lettre de motivation.",
     image_url:
       "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=640&h=360&fit=crop&auto=format&q=70",
-    buttons: [
-      { type: "postback", title: "Hanohy", payload: "ACM_MENU_CV" },
-    ],
+    buttons: [{ type: "postback", title: "Hanohy", payload: "ACM_MENU_CV" }],
   },
   {
     title: "🎤 CONSEILS ENTRETIEN",
     subtitle: "Torohevitra hiomanana amin'ny entretien professionnel.",
     image_url:
       "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=640&h=360&fit=crop&auto=format&q=70",
-    buttons: [
-      { type: "postback", title: "Hijery", payload: "ACM_MENU_INTERVIEW" },
-    ],
+    buttons: [{ type: "postback", title: "Hijery", payload: "ACM_MENU_INTERVIEW" }],
   },
 ];
 
 const OPTION_REPLIES = {
-  jobs:
-    "Momba ny tolotr'asa: araho ny pejy Asa & Carrière Madagascar mba hahitanao ireo offres vaovao. Ny fomba fandefasana candidature dia hita ao amin'ny annonce tsirairay. 😊",
   cv:
     "Mila fanampiana amin'ny CV na Lettre de motivation ve ianao? Afaka manampy amin'ny CV Pro sy Lettre de motivation izahay. Lazao anay ny asa kendrenao sy izay antontan-kevitra efa anananao.",
   interview:
     "Torohevitra entretien: 1) Fantaro tsara ny orinasa sy ny poste. 2) Omano ny valin'ny fanontaniana mahazatra. 3) Hazavao amin'ny ohatra ny traikefanao. 4) Tongava ara-potoana ary mitafia madio. Mirary soa! 😊",
 };
+
+const FRENCH_MONTHS = {
+  janvier: 1, janv: 1, janvier: 1,
+  février: 2, fevrier: 2, févr: 2, fevr: 2,
+  mars: 3, avril: 4, avr: 4, mai: 5, juin: 6,
+  juillet: 7, juil: 7, août: 8, aout: 8,
+  septembre: 9, sept: 9, octobre: 10, oct: 10,
+  novembre: 11, nov: 11, décembre: 12, decembre: 12, déc: 12, dec: 12,
+};
+
+function todayInMadagascar() {
+  const d = new Date(Date.now() + MADAGASCAR_OFFSET_MS);
+  return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+}
+
+function dateNumber(year, month, day) {
+  const d = new Date(Date.UTC(year, month - 1, day));
+  if (d.getUTCFullYear() !== year || d.getUTCMonth() + 1 !== month || d.getUTCDate() !== day) return null;
+  return year * 10000 + month * 100 + day;
+}
+
+function parseDeadline(message) {
+  const text = String(message || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const marker = /(?:date\s*limite|deadline|cloture(?:\s+des\s+candidatures)?|au\s+plus\s+tard|avant\s+le|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|jusqu'au|juszt|jusqu'au)/.test(text);
+  if (!marker) return null;
+
+  const iso = text.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);
+  if (iso) return dateNumber(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+
+  const numeric = text.match(/\b(\d{1,2})[/.\-](\d{1,2})[/.\-](20\d{2})\b/);
+  if (numeric) return dateNumber(Number(numeric[3]), Number(numeric[2]), Number(numeric[1]));
+
+  const named = text.match(/\b(\d{1,2})\s+(janvier|janv|fevrier|fevr|mars|avril|avr|mai|juin|juillet|juil|aout|septembre|sept|octobre|oct|novembre|nov|decembre|dec)\.?\s+(20\d{2})\b/);
+  if (named) return dateNumber(Number(named[3]), FRENCH_MONTHS[named[2]], Number(named[1]));
+  return null;
+}
+
+function isJobPost(message) {
+  return /offre\s+d'emploi|offre\s+d’emploi|recrutement|recrute|candidature|technicien|responsable|vendeur|vendeuse|poste\s+a\s+pourvoir|poste\s+à\s+pourvoir/i.test(String(message || ""));
+}
+
+function shorten(value, max) {
+  const clean = String(value || "").replace(/\s+/g, " ").trim();
+  return clean.length > max ? clean.slice(0, max - 1).trimEnd() + "…" : clean;
+}
+
+async function fetchActiveOffers() {
+  const token = process.env.MESSENGER_PAGE_ACCESS_TOKEN;
+  if (!token) throw new Error("Missing MESSENGER_PAGE_ACCESS_TOKEN.");
+  const fields = "id,message,created_time,permalink_url";
+  const url = new URL(`https://graph.facebook.com/${GRAPH_API_VERSION}/${META_PAGE_ID}/published_posts`);
+  url.searchParams.set("fields", fields);
+  url.searchParams.set("limit", "100");
+  url.searchParams.set("access_token", token);
+
+  const response = await fetch(url);
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.error) {
+    const message = result?.error?.message || `HTTP ${response.status}`;
+    console.error("Facebook Page posts read failed:", message);
+    throw new Error("Tsy afaka mamaky ny publications Facebook ny bot. Hamarino ny permission pages_read_engagement an'ilay Page token.");
+  }
+
+  const today = todayInMadagascar();
+  return (result.data || [])
+    .filter(post => post.message && post.permalink_url && isJobPost(post.message))
+    .map(post => ({ post, deadline: parseDeadline(post.message) }))
+    .filter(item => item.deadline && item.deadline >= today)
+    .sort((a, b) => String(b.post.created_time || "").localeCompare(String(a.post.created_time || "")))
+    .slice(0, 10)
+    .map(({ post, deadline }) => {
+      const lines = String(post.message).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      const title = lines.find(line => /technicien|responsable|agent|vendeur|vendeuse|chauffeur|comptable|maintenance|stage|emploi|recrut/i.test(line)) || lines[0] || "Offre d'emploi";
+      const date = new Date(Date.UTC(Math.floor(deadline / 10000), Math.floor((deadline % 10000) / 100) - 1, deadline % 100));
+      const deadlineLabel = date.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+      return {
+        title: shorten(title.replace(/^[-•📢📣🟢🔵🟠🟡]+\s*/, ""), 80),
+        subtitle: `Date limite : ${deadlineLabel}`,
+        url: post.permalink_url,
+      };
+    });
+}
 
 function getOption(event) {
   const payload = event?.postback?.payload || event?.message?.quick_reply?.payload;
@@ -77,8 +153,36 @@ async function sendMessengerReply(recipientId, message) {
   );
 
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    console.error("Messenger Send API error:", response.status, result);
+  if (!response.ok) console.error("Messenger Send API error:", response.status, result);
+}
+
+async function sendJobsReply(recipientId) {
+  try {
+    const offers = await fetchActiveOffers();
+    if (!offers.length) {
+      return sendMessengerReply(recipientId, {
+        text: "Tsy mbola misy offre d'emploi active hita amin'izao fotoana izao. Araho hatrany ny pejy Asa & Carrière Madagascar fa havaozina eto ny lisitra. 😊",
+      });
+    }
+
+    return sendMessengerReply(recipientId, {
+      attachment: {
+        type: "template",
+        payload: {
+          template_type: "generic",
+          elements: offers.map(offer => ({
+            title: offer.title,
+            subtitle: offer.subtitle,
+            buttons: [{ type: "web_url", title: "Hijery ny offre", url: offer.url }],
+          })),
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Active offers retrieval failed:", error.message);
+    return sendMessengerReply(recipientId, {
+      text: "Miala tsiny, misy olana kely amin'ny fakana ireo offres amin'izao. Azafady jereo mivantana ny publication farany ao amin'ny pejy Asa & Carrière Madagascar.",
+    });
   }
 }
 
@@ -86,17 +190,13 @@ async function sendMessengerMenu(recipientId) {
   return sendMessengerReply(recipientId, {
     attachment: {
       type: "template",
-      payload: {
-        template_type: "generic",
-        elements: MENU_ELEMENTS,
-      },
+      payload: { template_type: "generic", elements: MENU_ELEMENTS },
     },
   });
 }
 
 async function processWebhook(body) {
   if (body?.object !== "page" || !Array.isArray(body.entry)) return;
-
   const tasks = [];
 
   for (const entry of body.entry) {
@@ -105,20 +205,21 @@ async function processWebhook(body) {
       if (!senderId || event?.message?.is_echo || event?.message?.is_deleted) continue;
 
       const option = getOption(event);
+      if (option === "jobs") {
+        tasks.push(sendJobsReply(senderId));
+        continue;
+      }
       if (option) {
         tasks.push(sendMessengerReply(senderId, { text: OPTION_REPLIES[option] }));
         continue;
       }
 
-      // Ignore delivery/read receipts, reactions, and unsupported events.
       const message = event?.message;
       if (!message || (!message.text && !message.attachments?.length)) continue;
-
       tasks.push(sendMessengerReply(senderId, { text: MENU_TEXT }));
       tasks.push(sendMessengerMenu(senderId));
     }
   }
-
   await Promise.allSettled(tasks);
 }
 
@@ -127,10 +228,7 @@ export default async function handler(req, res) {
     const mode = req.query?.["hub.mode"];
     const token = req.query?.["hub.verify_token"];
     const challenge = req.query?.["hub.challenge"];
-
-    if (mode === "subscribe" && token === VERIFY_TOKEN && challenge) {
-      return res.status(200).send(challenge);
-    }
+    if (mode === "subscribe" && token === VERIFY_TOKEN && challenge) return res.status(200).send(challenge);
     return res.status(403).send("Forbidden");
   }
 
