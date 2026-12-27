@@ -1,7 +1,31 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
 const VERIFY_TOKEN = process.env.MESSENGER_VERIFY_TOKEN || "asa-carriere-123";
 const GRAPH_API_VERSION = process.env.META_GRAPH_API_VERSION || "v26.0";
 const META_PAGE_ID = process.env.META_PAGE_ID || "1233592619840764";
 const MADAGASCAR_OFFSET_MS = 3 * 60 * 60 * 1000;
+
+// Vercel must leave the request body untouched so Meta's HMAC can be checked.
+export const config = { api: { bodyParser: false } };
+
+async function readRawBody(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const part = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += part.length;
+    if (size > 1_000_000) throw new Error("Webhook payload too large");
+    chunks.push(part);
+  }
+  return Buffer.concat(chunks);
+}
+
+function isValidMetaSignature(rawBody, signature, appSecret) {
+  if (!signature || !/^sha256=[a-f0-9]{64}$/i.test(signature) || !appSecret) return false;
+  const received = Buffer.from(signature.slice(7), "hex");
+  const expected = createHmac("sha256", appSecret).update(rawBody).digest();
+  return received.length === expected.length && timingSafeEqual(received, expected);
+}
 
 const MENU_TEXT =
   "Miarahaba anao! Tongasoa eto amin'ny Asa & Carrière Madagascar. 😊\nSafidio izay fanampiana ilainao:";
@@ -291,6 +315,85 @@ async function continueCvIntake(psid, message) {
   return true;
 }
 
+async function handlePaymentProof(psid, attachments) {
+  const proof = (attachments || []).find(item =>
+    item?.type === "image" && /^https:\/\//i.test(item?.payload?.url || "")
+  );
+  if (!proof) {
+    await sendMessengerReply(psid, { text: "Azafady alefaso ho sary (photo) ny porofo fandoavana Orange Money." });
+    return true;
+  }
+
+  const rows = await acmDb(
+    "acm_cv_requests?psid=eq." + encodeURIComponent(psid) +
+    "&status=eq.awaiting_payment&select=id,status,notes"
+  );
+  const request = rows[0];
+  if (!request) {
+    await sendMessengerReply(psid, { text: "Tsy nahita fangatahana miandry fandoavana mifandray amin'ity kaonty ity izahay. Raha efa nandefa porofo ianao dia miandrasa kely na manorata amin'ny administrateur." });
+    return true;
+  }
+
+  const proofUrl = proof.payload.url;
+  const notes = [request.notes || "", "Payment proof (Messenger attachment): " + proofUrl].filter(Boolean).join("\n");
+  await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(request.id), {
+    method: "PATCH",
+    body: { status: "payment_submitted", notes }
+  });
+
+  await sendMessengerReply(psid, { text: "Voaray ny sarin'ny porofo fandoavana. Miandry fanamarinana avy amin'ny administrateur ianao. Tsy mbola manomboka ny fanamboarana CV + Lettre raha tsy voamarina ny fandoavana." });
+
+  const admin = process.env.ACM_ADMIN_PSID;
+  if (admin) {
+    const buttons = [];
+    if (proofUrl) buttons.push({ type: "web_url", title: "JEREO NY POROFO", url: proofUrl });
+    buttons.push(
+      { type: "postback", title: "VOAMARINA / PAID", payload: "ACM_PAYMENT_CONFIRM:" + request.id },
+      { type: "postback", title: "TSY VOAMARINA", payload: "ACM_PAYMENT_REJECT:" + request.id }
+    );
+    await sendMessengerReply(admin, { attachment: { type: "template", payload: {
+      template_type: "button",
+      text: "POROFO ORANGE MONEY — fangatahana #" + request.id + "\\nJereo aloha ny porofo, dia ianao no manamarina na mandà. Tsy manomboka ho azy ny CV/LM.",
+      buttons
+    }}});
+  } else {
+    console.error("ACM_ADMIN_PSID missing; payment proof stored but no admin alert.");
+  }
+  return true;
+}
+
+async function handlePaymentReview(senderId, payload) {
+  const match = String(payload || "").match(/^ACM_PAYMENT_(CONFIRM|REJECT):([0-9a-f-]+)$/i);
+  if (!match) return false;
+  if (!process.env.ACM_ADMIN_PSID || senderId !== process.env.ACM_ADMIN_PSID) {
+    await sendMessengerReply(senderId, { text: "Tsy nahazo alalana hanamarina fandoavana ianao." });
+    return true;
+  }
+
+  const id = match[2];
+  const rows = await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id) + "&select=*");
+  const request = rows[0];
+  if (!request || request.status !== "payment_submitted") {
+    await sendMessengerReply(senderId, { text: "Tsy hita na efa nokarakaraina ilay porofo fandoavana." });
+    return true;
+  }
+
+  if (match[1].toUpperCase() === "REJECT") {
+    await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id), {
+      method: "PATCH", body: { status: "awaiting_payment" }
+    });
+    await sendMessengerReply(request.psid, { text: "Mbola tsy voamarina ilay porofo fandoavana. Azafady jereo ny transaction Orange Money ary alefaso indray ny porofo mazava raha ilaina." });
+    await sendMessengerReply(senderId, { text: "Voarakitra: tsy nekena ilay porofo. Mbola miandry fandoavana ilay fangatahana." });
+  } else {
+    await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id), {
+      method: "PATCH", body: { status: "paid" }
+    });
+    await sendMessengerReply(request.psid, { text: "Voamarina ny fandoavanao. Afaka manomboka ny fikarakarana CV + Lettre ny administrateur. Hampandre anao izahay rehefa misy fivoarana." });
+    await sendMessengerReply(senderId, { text: "Voamarina ny fandoavana. Voamarika ho PAID ilay fangatahana; mbola ny administrateur no manomboka ny fanamboarana CV/LM." });
+  }
+  return true;
+}
+
 async function handleCvApproval(senderId, payload) {
   const match = String(payload || "").match(/^ACM_CV_(APPROVE|REJECT):([0-9a-f-]+)$/i);
   if (!match) return false;
@@ -334,6 +437,7 @@ async function processWebhook(body) {
 
       const option = getOption(event);
       const payload = event?.postback?.payload || event?.message?.quick_reply?.payload;
+      if (payload && await handlePaymentReview(senderId, payload)) continue;
       if (payload && await handleCvApproval(senderId, payload)) continue;
       if (option === "jobs") {
         tasks.push(sendJobsReply(senderId));
@@ -355,8 +459,8 @@ async function processWebhook(body) {
           const handled = await continueCvIntake(senderId, message.text);
           if (!handled) { await sendMessengerReply(senderId, { text: MENU_TEXT }); await sendMessengerMenu(senderId); }
         })());
-      } else {
-        tasks.push(sendMessengerReply(senderId, { text: "Voaray ny fichier. Tohizo aloha ny fanomezana ny mombamomba anao." }));
+      } else if (message.attachments?.length) {
+        tasks.push(handlePaymentProof(senderId, message.attachments));
       }
     }
   }
@@ -383,8 +487,35 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "POST") {
+    const appSecret = process.env.MESSENGER_APP_SECRET;
+    if (!appSecret) {
+      console.error("MESSENGER_APP_SECRET is missing; rejecting webhook request.");
+      return res.status(500).send("Webhook security is not configured");
+    }
+
+    let rawBody;
     try {
-      await processWebhook(req.body);
+      rawBody = await readRawBody(req);
+    } catch (error) {
+      console.error("Messenger webhook body read failed:", error.message);
+      return res.status(400).send("Invalid request body");
+    }
+
+    const signature = req.headers?.["x-hub-signature-256"];
+    if (!isValidMetaSignature(rawBody, signature, appSecret)) {
+      console.warn("Messenger webhook rejected: invalid X-Hub-Signature-256.");
+      return res.status(401).send("Invalid signature");
+    }
+
+    let body;
+    try {
+      body = JSON.parse(rawBody.toString("utf8"));
+    } catch {
+      return res.status(400).send("Invalid JSON");
+    }
+
+    try {
+      await processWebhook(body);
     } catch (error) {
       console.error("Messenger webhook processing failed:", error);
     }
