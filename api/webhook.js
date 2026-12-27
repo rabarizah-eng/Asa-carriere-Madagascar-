@@ -1,7 +1,31 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
 const VERIFY_TOKEN = process.env.MESSENGER_VERIFY_TOKEN || "asa-carriere-123";
 const GRAPH_API_VERSION = process.env.META_GRAPH_API_VERSION || "v26.0";
 const META_PAGE_ID = process.env.META_PAGE_ID || "1233592619840764";
 const MADAGASCAR_OFFSET_MS = 3 * 60 * 60 * 1000;
+
+// Vercel must leave the request body untouched so Meta's HMAC can be checked.
+export const config = { api: { bodyParser: false } };
+
+async function readRawBody(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const part = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += part.length;
+    if (size > 1_000_000) throw new Error("Webhook payload too large");
+    chunks.push(part);
+  }
+  return Buffer.concat(chunks);
+}
+
+function isValidMetaSignature(rawBody, signature, appSecret) {
+  if (!signature || !/^sha256=[a-f0-9]{64}$/i.test(signature) || !appSecret) return false;
+  const received = Buffer.from(signature.slice(7), "hex");
+  const expected = createHmac("sha256", appSecret).update(rawBody).digest();
+  return received.length === expected.length && timingSafeEqual(received, expected);
+}
 
 const MENU_TEXT =
   "Miarahaba anao! Tongasoa eto amin'ny Asa & Carrière Madagascar. 😊\nSafidio izay fanampiana ilainao:";
@@ -383,8 +407,35 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "POST") {
+    const appSecret = process.env.MESSENGER_APP_SECRET;
+    if (!appSecret) {
+      console.error("MESSENGER_APP_SECRET is missing; rejecting webhook request.");
+      return res.status(500).send("Webhook security is not configured");
+    }
+
+    let rawBody;
     try {
-      await processWebhook(req.body);
+      rawBody = await readRawBody(req);
+    } catch (error) {
+      console.error("Messenger webhook body read failed:", error.message);
+      return res.status(400).send("Invalid request body");
+    }
+
+    const signature = req.headers?.["x-hub-signature-256"];
+    if (!isValidMetaSignature(rawBody, signature, appSecret)) {
+      console.warn("Messenger webhook rejected: invalid X-Hub-Signature-256.");
+      return res.status(401).send("Invalid signature");
+    }
+
+    let body;
+    try {
+      body = JSON.parse(rawBody.toString("utf8"));
+    } catch {
+      return res.status(400).send("Invalid JSON");
+    }
+
+    try {
+      await processWebhook(body);
     } catch (error) {
       console.error("Messenger webhook processing failed:", error);
     }
