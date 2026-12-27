@@ -386,7 +386,7 @@ async function handlePaymentReview(senderId, payload) {
     await sendMessengerReply(senderId, { text: "Voarakitra: tsy nekena ilay porofo. Mbola miandry fandoavana ilay fangatahana." });
   } else {
     await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id), {
-      method: "PATCH", body: { status: "paid", payment_verified_at: new Date().toISOString() }
+      method: "PATCH", body: { status: "paid" }
     });
     await sendMessengerReply(request.psid, { text: "Voamarina ny fandoavanao. Afaka manomboka ny fikarakarana CV + Lettre ny administrateur. Hampandre anao izahay rehefa misy fivoarana." });
     await sendMessengerReply(senderId, { text: "Voamarina ny fandoavana. Voamarika ho PAID ilay fangatahana; mbola ny administrateur no manomboka ny fanamboarana CV/LM." });
