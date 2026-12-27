@@ -2,12 +2,36 @@ const VERIFY_TOKEN = process.env.MESSENGER_VERIFY_TOKEN || "asa-carriere-123";
 const GRAPH_API_VERSION = process.env.META_GRAPH_API_VERSION || "v26.0";
 
 const MENU_TEXT =
-  "Miarahaba anao! Tongasoa eto amin'ny Asa & Carrière Madagascar. 😊\\n\\nInona no fanampiana ilainao? Safidio eto ambany:";
+  "Miarahaba anao! Tongasoa eto amin'ny Asa & Carrière Madagascar. 😊\nSafidio izay fanampiana ilainao:";
 
-const MENU_REPLIES = [
-  { content_type: "text", title: "1. Offre d'emploi", payload: "ACM_MENU_JOBS" },
-  { content_type: "text", title: "2. CV + Lettre", payload: "ACM_MENU_CV" },
-  { content_type: "text", title: "3. Conseils entretien", payload: "ACM_MENU_INTERVIEW" },
+const MENU_ELEMENTS = [
+  {
+    title: "🦺 OFFRE D'EMPLOI",
+    subtitle: "Jereo ireo tolotr'asa sy ny fomba fandefasana candidature.",
+    image_url:
+      "https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=640&h=360&fit=crop&auto=format&q=70",
+    buttons: [
+      { type: "postback", title: "Hijery", payload: "ACM_MENU_JOBS" },
+    ],
+  },
+  {
+    title: "📄 CV + LETTRE",
+    subtitle: "Fanampiana amin'ny CV sy lettre de motivation.",
+    image_url:
+      "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=640&h=360&fit=crop&auto=format&q=70",
+    buttons: [
+      { type: "postback", title: "Hanohy", payload: "ACM_MENU_CV" },
+    ],
+  },
+  {
+    title: "🎤 CONSEILS ENTRETIEN",
+    subtitle: "Torohevitra hiomanana amin'ny entretien professionnel.",
+    image_url:
+      "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=640&h=360&fit=crop&auto=format&q=70",
+    buttons: [
+      { type: "postback", title: "Hijery", payload: "ACM_MENU_INTERVIEW" },
+    ],
+  },
 ];
 
 const OPTION_REPLIES = {
@@ -32,15 +56,12 @@ function getOption(event) {
   return null;
 }
 
-async function sendMessengerReply(recipientId, text, quickReplies) {
+async function sendMessengerReply(recipientId, message) {
   const pageAccessToken = process.env.MESSENGER_PAGE_ACCESS_TOKEN;
   if (!pageAccessToken) {
     console.error("Missing MESSENGER_PAGE_ACCESS_TOKEN environment variable.");
     return;
   }
-
-  const message = { text };
-  if (quickReplies?.length) message.quick_replies = quickReplies;
 
   const response = await fetch(
     `https://graph.facebook.com/${GRAPH_API_VERSION}/me/messages?access_token=${encodeURIComponent(pageAccessToken)}`,
@@ -61,6 +82,18 @@ async function sendMessengerReply(recipientId, text, quickReplies) {
   }
 }
 
+async function sendMessengerMenu(recipientId) {
+  return sendMessengerReply(recipientId, {
+    attachment: {
+      type: "template",
+      payload: {
+        template_type: "generic",
+        elements: MENU_ELEMENTS,
+      },
+    },
+  });
+}
+
 async function processWebhook(body) {
   if (body?.object !== "page" || !Array.isArray(body.entry)) return;
 
@@ -73,7 +106,7 @@ async function processWebhook(body) {
 
       const option = getOption(event);
       if (option) {
-        tasks.push(sendMessengerReply(senderId, OPTION_REPLIES[option]));
+        tasks.push(sendMessengerReply(senderId, { text: OPTION_REPLIES[option] }));
         continue;
       }
 
@@ -81,7 +114,8 @@ async function processWebhook(body) {
       const message = event?.message;
       if (!message || (!message.text && !message.attachments?.length)) continue;
 
-      tasks.push(sendMessengerReply(senderId, MENU_TEXT, MENU_REPLIES));
+      tasks.push(sendMessengerReply(senderId, { text: MENU_TEXT }));
+      tasks.push(sendMessengerMenu(senderId));
     }
   }
 
