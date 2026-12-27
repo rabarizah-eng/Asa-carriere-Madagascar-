@@ -125,10 +125,25 @@ function getOption(event) {
   if (payload === "ACM_MENU_CV") return "cv";
   if (payload === "ACM_MENU_INTERVIEW") return "interview";
 
-  const text = (event?.message?.text || "").trim().toLowerCase();
-  if (/^(1|1[.) -]? ?offre)/.test(text)) return "jobs";
-  if (/^(2|2[.) -]? ?cv)/.test(text)) return "cv";
-  if (/^(3|3[.) -]? ?conseils?)/.test(text)) return "interview";
+  const text = (event?.message?.text || "")
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[!?.,;:]+$/g, "")
+    .replace(/\\s+/g, " ");
+
+  // Requests for currently active job offers, including natural French/Malagasy wording.
+  if (
+    /\\b(offres?\\s+(?:actifs?|actives?|disponibles?))\\b/.test(text) ||
+    /\\b(offres?\\s+d.?emploi\\s+(?:actifs?|actives?|disponibles?))\\b/.test(text) ||
+    /\\b(asa\\s+(?:mbola\\s+)?disponible)\\b/.test(text) ||
+    /\\b(hijery|jereo|asehoy|alefaso)\\s+(?:ny\\s+)?offres?\\b/.test(text) ||
+    /^(1|1[.) -]? ?offre)\\b/.test(text)
+  ) return "jobs";
+
+  if (/^(2|2[.) -]? ?cv)\\b/.test(text)) return "cv";
+  if (/^(3|3[.) -]? ?conseils?)\\b/.test(text)) return "interview";
   return null;
 }
 
