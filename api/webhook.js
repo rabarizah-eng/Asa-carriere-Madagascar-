@@ -365,10 +365,20 @@ async function processWebhook(body) {
 
 export default async function handler(req, res) {
   if (req.method === "GET") {
-    const mode = req.query?.["hub.mode"];
-    const token = req.query?.["hub.verify_token"];
-    const challenge = req.query?.["hub.challenge"];
+    // Read Meta's dotted query parameters from both Vercel's parsed query
+    // and the raw request URL, so verification works across runtimes.
+    const requestUrl = new URL(req.url || "/", "https://" + (req.headers?.host || "localhost"));
+    const mode = req.query?.["hub.mode"] ?? requestUrl.searchParams.get("hub.mode");
+    const token = req.query?.["hub.verify_token"] ?? requestUrl.searchParams.get("hub.verify_token");
+    const challenge = req.query?.["hub.challenge"] ?? requestUrl.searchParams.get("hub.challenge");
     if (mode === "subscribe" && token === VERIFY_TOKEN && challenge) return res.status(200).send(challenge);
+    console.warn("Messenger webhook verification rejected:", {
+      method: req.method,
+      modeReceived: mode === "subscribe",
+      tokenReceived: Boolean(token),
+      challengeReceived: Boolean(challenge),
+      tokenMatched: token === VERIFY_TOKEN
+    });
     return res.status(403).send("Forbidden");
   }
 
