@@ -127,23 +127,23 @@ function getOption(event) {
 
   const text = (event?.message?.text || "")
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim()
     .replace(/[!?.,;:]+$/g, "")
-    .replace(/\\s+/g, " ");
+    .replace(/\s+/g, " ");
 
   // Requests for currently active job offers, including natural French/Malagasy wording.
   if (
-    /\\b(offres?\\s+(?:actifs?|actives?|disponibles?))\\b/.test(text) ||
-    /\\b(offres?\\s+d.?emploi\\s+(?:actifs?|actives?|disponibles?))\\b/.test(text) ||
-    /\\b(asa\\s+(?:mbola\\s+)?disponible)\\b/.test(text) ||
-    /\\b(hijery|jereo|asehoy|alefaso)\\s+(?:ny\\s+)?offres?\\b/.test(text) ||
-    /^(1|1[.) -]? ?offre)\\b/.test(text)
+    /\b(offres?\s+(?:actifs?|actives?|disponibles?))\b/.test(text) ||
+    /\b(offres?\s+d.?emploi\s+(?:actifs?|actives?|disponibles?))\b/.test(text) ||
+    /\b(asa\s+(?:mbola\s+)?disponible)\b/.test(text) ||
+    /\b(hijery|jereo|asehoy|alefaso)\s+(?:ny\s+)?offres?\b/.test(text) ||
+    /^(1|1[.) -]? ?offre)\b/.test(text)
   ) return "jobs";
 
-  if (/^(2|2[.) -]? ?cv)\\b/.test(text)) return "cv";
-  if (/^(3|3[.) -]? ?conseils?)\\b/.test(text)) return "interview";
+  if (/^(2|2[.) -]? ?cv)\b/.test(text)) return "cv";
+  if (/^(3|3[.) -]? ?conseils?)\b/.test(text)) return "interview";
   return null;
 }
 
