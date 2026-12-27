@@ -104,6 +104,12 @@ async function processWebhook(body) {
       const senderId = event?.sender?.id;
       if (!senderId || event?.message?.is_echo || event?.message?.is_deleted) continue;
 
+      // One-time admin-only capture: logs a PSID only for this exact phrase.
+      if ((event?.message?.text || "").trim() === "ACM_ADMIN_PSID_CAPTURE_2026") {
+        console.log("[ACM_ADMIN_PSID_CAPTURE]", senderId);
+        continue;
+      }
+
       const option = getOption(event);
       if (option) {
         tasks.push(sendMessengerReply(senderId, { text: OPTION_REPLIES[option] }));
