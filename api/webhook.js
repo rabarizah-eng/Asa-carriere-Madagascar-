@@ -1,15 +1,46 @@
 const VERIFY_TOKEN = process.env.MESSENGER_VERIFY_TOKEN || "asa-carriere-123";
 const GRAPH_API_VERSION = process.env.META_GRAPH_API_VERSION || "v26.0";
 
-const DEFAULT_REPLY =
-  "Miarahaba anao! Tongasoa eto amin'ny Asa & Carrière Madagascar. Voaray ny hafatrao. Raha mitady asa ianao dia araho hatrany ny pejy mba hahitanao ireo tolotr'asa voamarina. Raha mila fanampiana momba ny CV ianao dia lazao anay izay ilainao. Misaotra!";
+const MENU_TEXT =
+  "Miarahaba anao! Tongasoa eto amin'ny Asa & Carrière Madagascar. 😊\\n\\nInona no fanampiana ilainao? Safidio eto ambany:";
 
-async function sendMessengerReply(recipientId, text) {
+const MENU_REPLIES = [
+  { content_type: "text", title: "1. Offre d'emploi", payload: "ACM_MENU_JOBS" },
+  { content_type: "text", title: "2. CV + Lettre", payload: "ACM_MENU_CV" },
+  { content_type: "text", title: "3. Conseils entretien", payload: "ACM_MENU_INTERVIEW" },
+];
+
+const OPTION_REPLIES = {
+  jobs:
+    "Momba ny tolotr'asa: araho ny pejy Asa & Carrière Madagascar mba hahitanao ireo offres vaovao. Ny fomba fandefasana candidature dia hita ao amin'ny annonce tsirairay. 😊",
+  cv:
+    "Mila fanampiana amin'ny CV na Lettre de motivation ve ianao? Afaka manampy amin'ny CV Pro sy Lettre de motivation izahay. Lazao anay ny asa kendrenao sy izay antontan-kevitra efa anananao.",
+  interview:
+    "Torohevitra entretien: 1) Fantaro tsara ny orinasa sy ny poste. 2) Omano ny valin'ny fanontaniana mahazatra. 3) Hazavao amin'ny ohatra ny traikefanao. 4) Tongava ara-potoana ary mitafia madio. Mirary soa! 😊",
+};
+
+function getOption(event) {
+  const payload = event?.postback?.payload || event?.message?.quick_reply?.payload;
+  if (payload === "ACM_MENU_JOBS") return "jobs";
+  if (payload === "ACM_MENU_CV") return "cv";
+  if (payload === "ACM_MENU_INTERVIEW") return "interview";
+
+  const text = (event?.message?.text || "").trim().toLowerCase();
+  if (/^(1|1[.) -]? ?offre)/.test(text)) return "jobs";
+  if (/^(2|2[.) -]? ?cv)/.test(text)) return "cv";
+  if (/^(3|3[.) -]? ?conseils?)/.test(text)) return "interview";
+  return null;
+}
+
+async function sendMessengerReply(recipientId, text, quickReplies) {
   const pageAccessToken = process.env.MESSENGER_PAGE_ACCESS_TOKEN;
   if (!pageAccessToken) {
     console.error("Missing MESSENGER_PAGE_ACCESS_TOKEN environment variable.");
     return;
   }
+
+  const message = { text };
+  if (quickReplies?.length) message.quick_replies = quickReplies;
 
   const response = await fetch(
     `https://graph.facebook.com/${GRAPH_API_VERSION}/me/messages?access_token=${encodeURIComponent(pageAccessToken)}`,
@@ -19,7 +50,7 @@ async function sendMessengerReply(recipientId, text) {
       body: JSON.stringify({
         recipient: { id: recipientId },
         messaging_type: "RESPONSE",
-        message: { text },
+        message,
       }),
     }
   );
@@ -33,21 +64,24 @@ async function sendMessengerReply(recipientId, text) {
 async function processWebhook(body) {
   if (body?.object !== "page" || !Array.isArray(body.entry)) return;
 
-  const replyText = process.env.AUTO_REPLY_TEXT || DEFAULT_REPLY;
   const tasks = [];
 
   for (const entry of body.entry) {
     for (const event of entry.messaging || []) {
       const senderId = event?.sender?.id;
+      if (!senderId || event?.message?.is_echo || event?.message?.is_deleted) continue;
+
+      const option = getOption(event);
+      if (option) {
+        tasks.push(sendMessengerReply(senderId, OPTION_REPLIES[option]));
+        continue;
+      }
+
+      // Ignore delivery/read receipts, reactions, and unsupported events.
       const message = event?.message;
+      if (!message || (!message.text && !message.attachments?.length)) continue;
 
-      // Ignore messages sent by the Page itself and delivery/read receipts.
-      if (!senderId || !message || message.is_echo || message.is_deleted) continue;
-
-      // Avoid replying to unsupported event types such as reactions.
-      if (!message.text && !message.attachments?.length) continue;
-
-      tasks.push(sendMessengerReply(senderId, replyText));
+      tasks.push(sendMessengerReply(senderId, MENU_TEXT, MENU_REPLIES));
     }
   }
 
@@ -67,7 +101,6 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "POST") {
-    // Acknowledge quickly; process events asynchronously within this function.
     try {
       await processWebhook(req.body);
     } catch (error) {
