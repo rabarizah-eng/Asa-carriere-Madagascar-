@@ -315,6 +315,85 @@ async function continueCvIntake(psid, message) {
   return true;
 }
 
+async function handlePaymentProof(psid, attachments) {
+  const proof = (attachments || []).find(item =>
+    item?.type === "image" && /^https:\/\//i.test(item?.payload?.url || "")
+  );
+  if (!proof) {
+    await sendMessengerReply(psid, { text: "Azafady alefaso ho sary (photo) ny porofo fandoavana Orange Money." });
+    return true;
+  }
+
+  const rows = await acmDb(
+    "acm_cv_requests?psid=eq." + encodeURIComponent(psid) +
+    "&status=eq.awaiting_payment&select=id,status,notes"
+  );
+  const request = rows[0];
+  if (!request) {
+    await sendMessengerReply(psid, { text: "Tsy nahita fangatahana miandry fandoavana mifandray amin'ity kaonty ity izahay. Raha efa nandefa porofo ianao dia miandrasa kely na manorata amin'ny administrateur." });
+    return true;
+  }
+
+  const proofUrl = proof.payload.url;
+  const notes = [request.notes || "", "Payment proof (Messenger attachment): " + proofUrl].filter(Boolean).join("\n");
+  await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(request.id), {
+    method: "PATCH",
+    body: { status: "payment_submitted", notes }
+  });
+
+  await sendMessengerReply(psid, { text: "Voaray ny sarin'ny porofo fandoavana. Miandry fanamarinana avy amin'ny administrateur ianao. Tsy mbola manomboka ny fanamboarana CV + Lettre raha tsy voamarina ny fandoavana." });
+
+  const admin = process.env.ACM_ADMIN_PSID;
+  if (admin) {
+    const buttons = [];
+    if (proofUrl) buttons.push({ type: "web_url", title: "JEREO NY POROFO", url: proofUrl });
+    buttons.push(
+      { type: "postback", title: "VOAMARINA / PAID", payload: "ACM_PAYMENT_CONFIRM:" + request.id },
+      { type: "postback", title: "TSY VOAMARINA", payload: "ACM_PAYMENT_REJECT:" + request.id }
+    );
+    await sendMessengerReply(admin, { attachment: { type: "template", payload: {
+      template_type: "button",
+      text: "POROFO ORANGE MONEY — fangatahana #" + request.id + "\\nJereo aloha ny porofo, dia ianao no manamarina na mandà. Tsy manomboka ho azy ny CV/LM.",
+      buttons
+    }}});
+  } else {
+    console.error("ACM_ADMIN_PSID missing; payment proof stored but no admin alert.");
+  }
+  return true;
+}
+
+async function handlePaymentReview(senderId, payload) {
+  const match = String(payload || "").match(/^ACM_PAYMENT_(CONFIRM|REJECT):([0-9a-f-]+)$/i);
+  if (!match) return false;
+  if (!process.env.ACM_ADMIN_PSID || senderId !== process.env.ACM_ADMIN_PSID) {
+    await sendMessengerReply(senderId, { text: "Tsy nahazo alalana hanamarina fandoavana ianao." });
+    return true;
+  }
+
+  const id = match[2];
+  const rows = await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id) + "&select=*");
+  const request = rows[0];
+  if (!request || request.status !== "payment_submitted") {
+    await sendMessengerReply(senderId, { text: "Tsy hita na efa nokarakaraina ilay porofo fandoavana." });
+    return true;
+  }
+
+  if (match[1].toUpperCase() === "REJECT") {
+    await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id), {
+      method: "PATCH", body: { status: "awaiting_payment" }
+    });
+    await sendMessengerReply(request.psid, { text: "Mbola tsy voamarina ilay porofo fandoavana. Azafady jereo ny transaction Orange Money ary alefaso indray ny porofo mazava raha ilaina." });
+    await sendMessengerReply(senderId, { text: "Voarakitra: tsy nekena ilay porofo. Mbola miandry fandoavana ilay fangatahana." });
+  } else {
+    await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id), {
+      method: "PATCH", body: { status: "paid", payment_verified_at: new Date().toISOString() }
+    });
+    await sendMessengerReply(request.psid, { text: "Voamarina ny fandoavanao. Afaka manomboka ny fikarakarana CV + Lettre ny administrateur. Hampandre anao izahay rehefa misy fivoarana." });
+    await sendMessengerReply(senderId, { text: "Voamarina ny fandoavana. Voamarika ho PAID ilay fangatahana; mbola ny administrateur no manomboka ny fanamboarana CV/LM." });
+  }
+  return true;
+}
+
 async function handleCvApproval(senderId, payload) {
   const match = String(payload || "").match(/^ACM_CV_(APPROVE|REJECT):([0-9a-f-]+)$/i);
   if (!match) return false;
@@ -358,6 +437,7 @@ async function processWebhook(body) {
 
       const option = getOption(event);
       const payload = event?.postback?.payload || event?.message?.quick_reply?.payload;
+      if (payload && await handlePaymentReview(senderId, payload)) continue;
       if (payload && await handleCvApproval(senderId, payload)) continue;
       if (option === "jobs") {
         tasks.push(sendJobsReply(senderId));
@@ -379,8 +459,8 @@ async function processWebhook(body) {
           const handled = await continueCvIntake(senderId, message.text);
           if (!handled) { await sendMessengerReply(senderId, { text: MENU_TEXT }); await sendMessengerMenu(senderId); }
         })());
-      } else {
-        tasks.push(sendMessengerReply(senderId, { text: "Voaray ny fichier. Tohizo aloha ny fanomezana ny mombamomba anao." }));
+      } else if (message.attachments?.length) {
+        tasks.push(handlePaymentProof(senderId, message.attachments));
       }
     }
   }
