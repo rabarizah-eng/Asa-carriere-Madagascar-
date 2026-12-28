@@ -1,11 +1,8 @@
-import { createClient } from "@supabase/supabase-js";
+import { createSupabaseServerClient, getSupabaseServerKey } from "./_lib/supabase-server.js";
 import { createHash } from "node:crypto";
 
 function getClient() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Configuration statistique Preview manquante");
-  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createSupabaseServerClient();
 }
 
 export default async function handler(req, res) {
@@ -21,7 +18,7 @@ export default async function handler(req, res) {
       if (!/^[0-9a-f-]{36}$/i.test(visitorId)) {
         return res.status(400).json({ error: "Identifiant visiteur invalide" });
       }
-      const secret = process.env.ACM_VISITOR_HASH_SECRET || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+      const secret = process.env.ACM_VISITOR_HASH_SECRET || getSupabaseServerKey();
       const visitorHash = createHash("sha256").update(secret + ":" + visitorId).digest("hex");
       const { error } = await supabase.from("acm_site_visits").insert({
         visitor_hash: visitorHash,
