@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     const today = new Date().toISOString().slice(0, 10);
     const { data, error } = await supabase.from("acm_job_offers")
       .select("id,title,company,location,contract_type,deadline,description,required_diploma_text,desired_skills,created_at")
-      .eq("is_active", true).eq("is_fictional", false)
+      .eq("is_active", true).eq("is_fictional", false).eq("approval_status", "approved")
       .or("deadline.is.null,deadline.gte." + today)
       .order("created_at", { ascending: false }).limit(100);
     if (error) throw error;
