@@ -3,7 +3,14 @@ import { randomUUID } from "node:crypto";
 
 function getClient() {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  const legacyNameKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = secretKey || legacyNameKey;
+  const keyKind = !key ? "missing" : key.startsWith("sb_secret_") ? "sb_secret" : key.startsWith("sb_publishable_") ? "sb_publishable" : key.startsWith("eyJ") ? "legacy_jwt" : "other";
+  console.info("ACM offers Supabase key diagnostic:", {
+    selectedVariable: secretKey ? "SUPABASE_SECRET_KEY" : legacyNameKey ? "SUPABASE_SERVICE_ROLE_KEY" : "none",
+    keyKind
+  });
   if (!url || !key) throw new Error("Configuration Supabase serveur manquante");
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
@@ -29,7 +36,7 @@ function normalize(body = {}) {
   const fictional = body.is_fictional !== false;
   const active = body.is_active === true && !fictional;
   const deadline = body.deadline ? String(body.deadline).slice(0, 10) : null;
-  if (deadline && !/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline)) throw new Error("Date limite invalide.");
+  if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) throw new Error("Date limite invalide.");
   return {
     title: title.slice(0, 180),
     company: company.slice(0, 180),
