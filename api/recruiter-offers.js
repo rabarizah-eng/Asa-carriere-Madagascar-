@@ -51,7 +51,7 @@ export default async function handler(req, res) {
 
     if (req.method === "GET") {
       const { data, error } = await supabase.from("acm_job_offers")
-        .select("id,title,company,location,contract_type,deadline,description,desired_skills,approval_status,is_active,created_at")
+        .select("id,title,company,location,contract_type,deadline,required_diploma_text,description,desired_skills,approval_status,is_active,created_at")
         .eq("recruiter_id", recruiter.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
