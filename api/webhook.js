@@ -160,18 +160,18 @@ function getOption(event) {
     .replace(/\s+/g, " ");
 
   // Numbered text menu: 1 = CV, 2 = active job offers, 3 = other questions.
-  if (text === "1" || /^(1|1[.) -]? ?(?:cv|lettre))\\b/.test(text)) return "cv";
+  if (text === "1" || /^(1|1[.) -]? ?(?:cv|lettre))\b/.test(text)) return "cv";
 
   // Requests for currently active job offers, including natural French/Malagasy wording.
   if (
-    /\\b(offres?\\s+(?:actifs?|actives?|disponibles?))\\b/.test(text) ||
-    /\\b(offres?\\s+d.?emploi\\s+(?:actifs?|actives?|disponibles?))\\b/.test(text) ||
-    /\\b(asa\\s+(?:mbola\\s+)?disponible)\\b/.test(text) ||
-    /\\b(hijery|jereo|asehoy|alefaso)\\s+(?:ny\\s+)?offres?\\b/.test(text) ||
-    /^(2|2[.) -]? ?(?:offre|emploi|asa))\\b/.test(text)
+    /\b(offres?\s+(?:actifs?|actives?|disponibles?))\b/.test(text) ||
+    /\b(offres?\s+d.?emploi\s+(?:actifs?|actives?|disponibles?))\b/.test(text) ||
+    /\b(asa\s+(?:mbola\s+)?disponible)\b/.test(text) ||
+    /\b(hijery|jereo|asehoy|alefaso)\s+(?:ny\s+)?offres?\b/.test(text) ||
+    /^(2|2[.) -]? ?(?:offre|emploi|asa))\b/.test(text)
   ) return "jobs";
 
-  if (text === "3" || /^(3|3[.) -]? ?(?:fanontaniana|question|autre))\\b/.test(text)) return "other";
+  if (text === "3" || /^(3|3[.) -]? ?(?:fanontaniana|question|autre))\b/.test(text)) return "other";
   return null;
 }
 
