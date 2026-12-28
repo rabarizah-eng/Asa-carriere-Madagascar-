@@ -342,7 +342,7 @@ async function handlePaymentProof(psid, attachments) {
   const notes = [request.notes || "", "Payment proof (Messenger attachment): " + proofUrl].filter(Boolean).join("\n");
   await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(request.id), {
     method: "PATCH",
-    body: { status: "payment_submitted", notes }
+    body: { status: "payment_submitted_ok", notes }
   });
 
   await sendMessengerReply(psid, { text: "Voaray ny sarin'ny porofo fandoavana. Miandry fanamarinana avy amin'ny administrateur ianao. Tsy mbola manomboka ny fanamboarana CV + Lettre raha tsy voamarina ny fandoavana." });
@@ -377,7 +377,7 @@ async function handlePaymentReview(senderId, payload) {
   const id = match[2];
   const rows = await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id) + "&select=*");
   const request = rows[0];
-  if (!request || request.status !== "payment_submitted") {
+  if (!request || request.status !== "payment_submitted_ok") {
     await sendMessengerReply(senderId, { text: "Tsy hita na efa nokarakaraina ilay porofo fandoavana." });
     return true;
   }
@@ -390,7 +390,7 @@ async function handlePaymentReview(senderId, payload) {
     await sendMessengerReply(senderId, { text: "Voarakitra: tsy nekena ilay porofo. Mbola miandry fandoavana ilay fangatahana." });
   } else {
     await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id), {
-      method: "PATCH", body: { status: "paid" }
+      method: "PATCH", body: { status: "paid_ok" }
     });
     await sendMessengerReply(request.psid, { text: "Voamarina ny fandoavanao. Afaka manomboka ny fikarakarana CV + Lettre ny administrateur. Hampandre anao izahay rehefa misy fivoarana." });
     await sendMessengerReply(senderId, { text: "Voamarina ny fandoavana. Voamarika ho PAID ilay fangatahana; mbola ny administrateur no manomboka ny fanamboarana CV/LM." });
