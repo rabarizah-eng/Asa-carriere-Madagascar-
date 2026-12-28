@@ -36,7 +36,7 @@ function normalize(body = {}) {
   const fictional = body.is_fictional !== false;
   const active = body.is_active === true && !fictional;
   const deadline = body.deadline ? String(body.deadline).slice(0, 10) : null;
-  if (deadline && !/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline)) throw new Error("Date limite invalide.");
+  if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) throw new Error("Date limite invalide.");
   return {
     title: title.slice(0, 180),
     company: company.slice(0, 180),
