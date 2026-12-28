@@ -59,6 +59,8 @@ const OPTION_REPLIES = {
     "Mila fanampiana amin'ny CV na Lettre de motivation ve ianao? Afaka manampy amin'ny CV Pro sy Lettre de motivation izahay. Lazao anay ny asa kendrenao sy izay antontan-kevitra efa anananao.",
   interview:
     "Torohevitra entretien: 1) Fantaro tsara ny orinasa sy ny poste. 2) Omano ny valin'ny fanontaniana mahazatra. 3) Hazavao amin'ny ohatra ny traikefanao. 4) Tongava ara-potoana ary mitafia madio. Mirary soa! 😊",
+  other:
+    "Eny ary 😊 Soraty eto ny fanontanianao na izay fanampiana ilainao momba ny asa, CV, na candidature. Hamaly anao izahay.",
 };
 
 const FRENCH_MONTHS = {
@@ -157,17 +159,19 @@ function getOption(event) {
     .replace(/[!?.,;:]+$/g, "")
     .replace(/\s+/g, " ");
 
+  // Numbered text menu: 1 = CV, 2 = active job offers, 3 = other questions.
+  if (text === "1" || /^(1|1[.) -]? ?(?:cv|lettre))\\b/.test(text)) return "cv";
+
   // Requests for currently active job offers, including natural French/Malagasy wording.
   if (
-    /\b(offres?\s+(?:actifs?|actives?|disponibles?))\b/.test(text) ||
-    /\b(offres?\s+d.?emploi\s+(?:actifs?|actives?|disponibles?))\b/.test(text) ||
-    /\b(asa\s+(?:mbola\s+)?disponible)\b/.test(text) ||
-    /\b(hijery|jereo|asehoy|alefaso)\s+(?:ny\s+)?offres?\b/.test(text) ||
-    /^(1|1[.) -]? ?offre)\b/.test(text)
+    /\\b(offres?\\s+(?:actifs?|actives?|disponibles?))\\b/.test(text) ||
+    /\\b(offres?\\s+d.?emploi\\s+(?:actifs?|actives?|disponibles?))\\b/.test(text) ||
+    /\\b(asa\\s+(?:mbola\\s+)?disponible)\\b/.test(text) ||
+    /\\b(hijery|jereo|asehoy|alefaso)\\s+(?:ny\\s+)?offres?\\b/.test(text) ||
+    /^(2|2[.) -]? ?(?:offre|emploi|asa))\\b/.test(text)
   ) return "jobs";
 
-  if (/^(2|2[.) -]? ?cv)\b/.test(text)) return "cv";
-  if (/^(3|3[.) -]? ?conseils?)\b/.test(text)) return "interview";
+  if (text === "3" || /^(3|3[.) -]? ?(?:fanontaniana|question|autre))\\b/.test(text)) return "other";
   return null;
 }
 
