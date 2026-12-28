@@ -99,7 +99,7 @@ export default async function handler(req, res) {
       .select("id,title,company,location,contract_type,deadline,description,desired_skills,approval_status,is_active,created_at")
       .single();
     if (error) throw error;
-    return res.status(200).json({ success: true, offer, message: "Modifications enregistrées. L’offre reste en attente de validation." });
+    return res.status(200).json({ success: true, offer: data, message: "Modifications enregistrées. L’offre reste en attente de validation." });
   } catch (error) {
     console.error("ACM recruiter offers API:", error);
     const message = error?.message || "";
