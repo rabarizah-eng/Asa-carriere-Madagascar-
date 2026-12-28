@@ -55,30 +55,11 @@ export default async function handler(req, res) {
     }).select("id,company_name,contact_name,email,phone,created_at").single();
     if (error) throw error;
 
-    const adminEmail = String(process.env.ACM_ADMIN_EMAIL || "").trim();
-    if (!adminEmail) throw new Error("ACM_ADMIN_EMAIL non configuré.");
-    const company = escapeHtml(companyName);
-    const contact = escapeHtml(contactName);
-    const safeEmail = escapeHtml(email);
-    const safePhone = escapeHtml(phone);
-    const date = new Date(recruiter.created_at).toLocaleString("fr-FR", { timeZone: "Indian/Antananarivo" });
-
-    const adminHtml = `<h2>Nouvelle inscription recruteur</h2><p>Une société vient de s'inscrire sur Asa &amp; Carrière Madagascar.</p><ul><li><b>Société :</b> ${company}</li><li><b>Responsable :</b> ${contact}</li><li><b>Email :</b> ${safeEmail}</li><li><b>Téléphone :</b> ${safePhone}</li><li><b>Date :</b> ${escapeHtml(date)}</li></ul><p><b>Statut :</b> En attente de validation dans l'espace administrateur ACM.</p>`;
-    const companyHtml = `<h2>Inscription reçue</h2><p>Bonjour ${contact},</p><p>Nous avons bien reçu la demande d'inscription de <b>${company}</b> à l'espace recruteur d'Asa &amp; Carrière Madagascar.</p><p>Votre demande est en attente de vérification par l'équipe ACM. Vous recevrez un nouvel email lorsque votre accès sera activé.</p><p>Merci,<br>Asa &amp; Carrière Madagascar</p>`;
-
-    const mailResults = await Promise.allSettled([
-      sendEmail({ to: adminEmail, subject: `Nouvelle inscription recruteur – ${companyName}`, html: adminHtml }),
-      sendEmail({ to: email, subject: "Confirmation de réception de votre inscription – ACM", html: companyHtml })
-    ]);
-    const failed = mailResults.some(result => result.status === "rejected");
-    if (failed) console.error("ACM registration notification status:", mailResults);
     return res.status(201).json({
       success: true,
       status: "pending",
-      notifications: failed ? "partial_or_failed" : "sent",
-      message: failed
-        ? "Inscription enregistrée. Au moins un email de notification n'a pas pu être envoyé ; vérifiez la configuration email."
-        : "Inscription enregistrée. Les deux emails de notification ont été envoyés."
+      notifications: "deferred",
+      message: "Inscription enregistrée. Votre demande est en attente de validation par l’équipe ACM."
     });
   } catch (error) {
     console.error("ACM recruiter registration:", error);
