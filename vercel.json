@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/api/config",
+      "destination": "/api/visit-stats?route=config"
+    },
+    {
+      "source": "/api/webhook",
+      "destination": "/api/messenger-webhook"
+    }
+  ]
+}
