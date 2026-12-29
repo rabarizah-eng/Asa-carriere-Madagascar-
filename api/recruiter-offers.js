@@ -1,4 +1,5 @@
 import { createSupabaseServerClient } from "./_lib/supabase-server.js";
+import { recruiterAccessState } from "./_lib/recruiter-access.js";
 import { randomUUID } from "node:crypto";
 
 function getMadagascarToday() {
@@ -59,6 +60,8 @@ export default async function handler(req, res) {
     if (!recruiter || recruiter.status !== "approved") {
       return res.status(403).json({ error: "Votre espace recruteur n’est pas encore activé." });
     }
+    const access = await recruiterAccessState(supabase, recruiter.id);
+    if (!access.active) return res.status(403).json({ error: "Votre clé recruteur est désactivée : toutes vos offres sont terminées ou expirées. Contactez ACM pour demander sa réactivation." });
 
     if (req.method === "GET") {
       const { data, error } = await supabase.from("acm_job_offers")
