@@ -51,6 +51,11 @@ export default async function handler(req,res) {
     if (existing) return res.status(409).json({error:"Vous avez déjà envoyé une candidature pour cette offre."});
     const cv = decodeFile(b.cv,"CV",true);
     const lm = decodeFile(b.letter,"Lettre de motivation",false);
+    const aiAnalysis = b.aiAnalysis;
+    const extractedText = String(b.extractedText || "").trim().slice(0,18000);
+    if (!aiAnalysis || aiAnalysis.human_decision_required !== true || !extractedText || typeof aiAnalysis.summary !== "string") {
+      return res.status(422).json({error:"L’analyse IA du CV est obligatoire avant l’enregistrement. Aucun dossier n’a été sauvegardé."});
+    }
     const id = randomUUID();
     const docs = [];
     const uploaded = [];
@@ -68,7 +73,8 @@ export default async function handler(req,res) {
         id, auth_user_id:user.id, offer_id:offer.id, recruiter_id:offer.recruiter_id || null,
         full_name:String(b.fullName || "").trim(), email:user.email || null,
         phone:String(b.phone || "").trim() || null, desired_position:offer.title,
-        notes:String(b.message || "").trim().slice(0,3000) || null, extracted_text:"", status:"À vérifier"
+        notes:String(b.message || "").trim().slice(0,3000) || null, extracted_text:extractedText,
+        ai_analysis:aiAnalysis, status:"À vérifier"
       }).select("id,full_name,desired_position,created_at").single();
       if (candidateError) throw candidateError;
       const {error:docError}=await supabase.from("acm_candidate_documents").insert(docs);
