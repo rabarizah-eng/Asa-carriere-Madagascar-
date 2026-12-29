@@ -49,7 +49,7 @@ export default async function handler(req, res) {
     if (req.method === "GET") {
       const { data, error } = await supabase
         .from("acm_candidates")
-        .select("id, full_name, email, phone, desired_position, notes, status, extracted_text, created_at, acm_candidate_documents(id, original_filename, storage_path, mime_type, file_size)")
+        .select("id, full_name, email, phone, desired_position, notes, status, extracted_text, ai_analysis, created_at, acm_candidate_documents(id, original_filename, storage_path, mime_type, file_size)")
         .order("created_at", { ascending: false });
       if (error) throw error;
       for (const candidate of (data || [])) {
@@ -64,7 +64,7 @@ export default async function handler(req, res) {
 
     const {
       fullName, email, phone, desiredPosition, notes, extractedText,
-      filename, mimeType, fileBase64, lmFilename, lmMimeType, lmFileBase64
+      filename, mimeType, fileBase64, lmFilename, lmMimeType, lmFileBase64, aiAnalysis
     } = req.body || {};
 
     if (!fullName || !desiredPosition || !filename || !fileBase64 || !extractedText) {
@@ -107,6 +107,7 @@ export default async function handler(req, res) {
         desired_position: String(desiredPosition).trim(),
         notes: notes ? String(notes).trim() : null,
         extracted_text: String(extractedText).slice(0, 100000),
+        ai_analysis: aiAnalysis && typeof aiAnalysis === "object" ? aiAnalysis : null,
         status: "À vérifier"
       })
       .select("id, full_name, desired_position, created_at")
