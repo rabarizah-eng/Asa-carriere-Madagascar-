@@ -76,7 +76,7 @@ function reviewCard(item,kind){
  card.appendChild(detail);
  if(kind==="offer"&&item.description){const desc=document.createElement("p");desc.textContent=item.description;card.appendChild(desc);}
  const actions=document.createElement("div");actions.className="actions";
- for(const decision of ["approve","reject"]){const b=document.createElement("button");b.type="button";b.className=decision==="reject"?"secondary":"";b.textContent=decision==="approve"?(kind==="recruiter"?"Approuver la société":"Approuver et publier l’offre"):"Refuser";b.onclick=async()=>{if(!confirm(decision==="approve"?"Confirmer cette approbation ?":"Confirmer le refus ?"))return;b.disabled=true;try{await reviewRequest("PATCH",{kind,id:item.id,decision});await loadReview();}catch(e){msg("reviewMessage",e.message);b.disabled=false;}};actions.appendChild(b);}
+ for(const decision of ["approve","reject"]){const b=document.createElement("button");b.type="button";b.className=decision==="reject"?"secondary":"";b.textContent=decision==="approve"?(kind==="recruiter"?"Approuver la société":"Approuver et publier l’offre"):"Refuser";b.onclick=async()=>{if(!confirm(decision==="approve"?"Confirmer cette approbation ?":"Confirmer le refus ?"))return;b.disabled=true;try{const result=await reviewRequest("PATCH",{kind,id:item.id,decision});if(kind==="recruiter"&&decision==="approve"){msg("reviewMessage","Société approuvée. CLÉ D’ACCÈS UNIQUE (à copier et transmettre au recruteur maintenant) : "+result.access_key,true);}await loadReview();}catch(e){msg("reviewMessage",e.message);b.disabled=false;}};actions.appendChild(b);}
  card.appendChild(actions);return card;
 }
 async function loadReview(){
