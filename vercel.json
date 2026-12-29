@@ -1,13 +1,9 @@
 {
   "version": 2,
   "rewrites": [
-    {
-      "source": "/api/config",
-      "destination": "/api/visit-stats?route=config"
-    },
-    {
-      "source": "/api/webhook",
-      "destination": "/api/messenger-webhook"
-    }
+    { "source": "/api/config", "destination": "/api/visit-stats?route=config" },
+    { "source": "/api/webhook", "destination": "/api/messenger-webhook" },
+    { "source": "/api/public-offers", "destination": "/api/offers?mode=public" },
+    { "source": "/api/recruiter-registration", "destination": "/api/recruiter-account?mode=registration" }
   ]
 }
