@@ -1,14 +1,25 @@
 import { createSupabaseServerClient } from "./_lib/supabase-server.js";
 import { randomUUID } from "node:crypto";
 
+function getMadagascarToday() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Indian/Antananarivo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
 function normalize(body = {}) {
   const title = String(body.title || "").trim();
   const company = String(body.company || "").trim();
   const location = String(body.location || "").trim();
   if (!title || !company || !location) throw new Error("Intitulé, entreprise et lieu sont obligatoires.");
   const deadline = body.deadline ? String(body.deadline).slice(0, 10) : null;
-  if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) throw new Error("Date limite invalide.");
-  if (deadline && deadline < new Date().toISOString().slice(0, 10)) throw new Error("La date limite doit être future.");
+  if (deadline && !/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline)) throw new Error("Date limite invalide.");
+  if (deadline && deadline < getMadagascarToday()) throw new Error("La date limite doit être aujourd’hui ou une date future.");
   return {
     title: title.slice(0, 180),
     company: company.slice(0, 180),
@@ -27,7 +38,7 @@ export default async function handler(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (!["GET", "POST", "PATCH", "DELETE"].includes(req.method)) {
     res.setHeader("Allow", "GET, POST, PATCH, DELETE");
-    return res.status(405).json({ error: "Méthode non autorisée" });
+    return res.status(405).json({ error: "Méthode non autorisée." });
   }
 
   try {
@@ -103,7 +114,7 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error("ACM recruiter offers API:", error);
     const message = error?.message || "";
-    if (message.includes("obligatoires") || message.includes("invalide") || message.includes("future")) {
+    if (message.includes("obligatoires") || message.includes("invalide") || message.includes("future") || message.includes("aujourd’hui")) {
       return res.status(400).json({ error: message });
     }
     return res.status(500).json({ error: "Impossible de traiter cette offre pour le moment." });
