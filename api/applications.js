@@ -25,11 +25,18 @@ async function getUser(req, supabase) {
 export default async function handler(req,res) {
   res.setHeader("Cache-Control","no-store");
   res.setHeader("X-Content-Type-Options","nosniff");
-  if (req.method !== "POST") { res.setHeader("Allow","POST"); return res.status(405).json({error:"Méthode non autorisée."}); }
+  if (!["GET","POST"].includes(req.method)) { res.setHeader("Allow","GET, POST"); return res.status(405).json({error:"Méthode non autorisée."}); }
   const supabase = createSupabaseServerClient();
   try {
     const user = await getUser(req,supabase);
     if (!user) return res.status(401).json({error:"Connectez-vous à votre espace candidat."});
+    if (req.method === "GET") {
+      const { data, error } = await supabase.from("acm_candidates")
+        .select("id,full_name,desired_position,status,created_at,acm_job_offers(title,company,location,deadline)")
+        .eq("auth_user_id", user.id).order("created_at", { ascending: false });
+      if (error) throw error;
+      return res.status(200).json({ success: true, applications: data || [] });
+    }
     const b = req.body || {};
     const offerId = String(b.offerId || "");
     if (!offerId) return res.status(400).json({error:"Offre non identifiée."});
