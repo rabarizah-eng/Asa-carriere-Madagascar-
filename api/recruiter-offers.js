@@ -18,7 +18,7 @@ function normalize(body = {}) {
   const location = String(body.location || "").trim();
   if (!title || !company || !location) throw new Error("Intitulé, entreprise et lieu sont obligatoires.");
   const deadline = body.deadline ? String(body.deadline).slice(0, 10) : null;
-  if (deadline && !/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline)) throw new Error("Date limite invalide.");
+  if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) throw new Error("Date limite invalide.");
   if (deadline && deadline < getMadagascarToday()) throw new Error("La date limite doit être aujourd’hui ou une date future.");
   return {
     title: title.slice(0, 180),
