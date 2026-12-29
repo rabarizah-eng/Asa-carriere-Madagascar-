@@ -62,6 +62,43 @@ async function issueRecruiterKey(supabase, recruiter) {
   return { item: approved, accessKey };
 }
 
+async function reissueRecruiterKey(supabase, recruiter) {
+  const accessKey = "ACM-" + randomBytes(24).toString("base64url");
+  let authUser = null;
+  if (recruiter.auth_user_id) {
+    const { data, error } = await supabase.auth.admin.updateUserById(recruiter.auth_user_id, {
+      password: accessKey, email_confirm: true
+    });
+    if (error) throw error;
+    authUser = data.user;
+  } else {
+    const { data: listed, error: listError } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    if (listError) throw listError;
+    authUser = (listed.users || []).find(u =>
+      String(u.email || "").trim().toLowerCase() === recruiter.email.toLowerCase()
+    ) || null;
+    if (authUser) {
+      const { data, error } = await supabase.auth.admin.updateUserById(authUser.id, {
+        password: accessKey, email_confirm: true
+      });
+      if (error) throw error;
+      authUser = data.user;
+    } else {
+      const { data, error } = await supabase.auth.admin.createUser({
+        email: recruiter.email, password: accessKey, email_confirm: true
+      });
+      if (error) throw error;
+      authUser = data.user;
+    }
+  }
+  if (!authUser?.id) throw new Error("Impossible de créer le compte sécurisé du recruteur.");
+  const { error } = await supabase.from("acm_recruiters")
+    .update({ auth_user_id: authUser.id, updated_at: new Date().toISOString() })
+    .eq("id", recruiter.id).eq("status", "approved");
+  if (error) throw error;
+  return accessKey;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (!["GET", "PATCH"].includes(req.method)) {
@@ -86,7 +123,17 @@ export default async function handler(req, res) {
     const kind = String(req.body?.kind || "");
     const id = String(req.body?.id || "");
     const decision = String(req.body?.decision || "");
-    if (!id || !["approve", "reject"].includes(decision)) return res.status(400).json({ error: "Demande ou décision invalide." });
+    if (!id || !["approve", "reject", "reissue_key"].includes(decision)) return res.status(400).json({ error: "Demande ou décision invalide." });
+
+    if (kind === "recruiter" && decision === "reissue_key") {
+      const { data: recruiter, error: lookupError } = await supabase.from("acm_recruiters")
+        .select("id,company_name,email,status,auth_user_id")
+        .ilike("email", id).eq("status", "approved").maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!recruiter) return res.status(404).json({ error: "Aucun recruteur déjà approuvé ne correspond à cet email." });
+      const accessKey = await reissueRecruiterKey(supabase, recruiter);
+      return res.status(200).json({ success: true, access_key: accessKey, message: "Nouvelle clé créée. L’ancienne clé ne fonctionne plus." });
+    }
 
     if (kind === "recruiter") {
       const { data: recruiter, error: lookupError } = await supabase.from("acm_recruiters")
