@@ -1,4 +1,5 @@
 import { createSupabaseServerClient } from "./_lib/supabase-server.js";
+import { recruiterAccessState } from "./_lib/recruiter-access.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -30,6 +31,11 @@ export default async function handler(req, res) {
         .update({ auth_user_id: authData.user.id, updated_at: new Date().toISOString() })
         .eq("id", recruiter.id).eq("status", "approved").is("auth_user_id", null);
       if (updateError) throw updateError;
+    }
+
+    const access = await recruiterAccessState(supabase, recruiter.id);
+    if (!access.active) {
+      return res.status(403).json({ error: "Votre clé recruteur est désactivée : toutes vos offres sont terminées ou expirées. Contactez ACM pour demander sa réactivation." });
     }
     return res.status(200).json({ success: true, recruiter: { id: recruiter.id, company_name: recruiter.company_name } });
   } catch (error) {
