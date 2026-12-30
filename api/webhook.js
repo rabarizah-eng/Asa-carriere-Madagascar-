@@ -109,40 +109,26 @@ function shorten(value, max) {
 }
 
 async function fetchActiveOffers() {
-  const token = process.env.MESSENGER_PAGE_ACCESS_TOKEN;
-  if (!token) throw new Error("Missing MESSENGER_PAGE_ACCESS_TOKEN.");
-  const fields = "id,message,created_time,permalink_url";
-  const url = new URL(`https://graph.facebook.com/${GRAPH_API_VERSION}/${META_PAGE_ID}/published_posts`);
-  url.searchParams.set("fields", fields);
-  url.searchParams.set("limit", "100");
-  url.searchParams.set("access_token", token);
-
-  const response = await fetch(url);
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok || result.error) {
-    const message = result?.error?.message || `HTTP ${response.status}`;
-    console.error("Facebook Page posts read failed:", message);
-    throw new Error("Tsy afaka mamaky ny publications Facebook ny bot. Hamarino ny permission pages_read_engagement an'ilay Page token.");
-  }
-
-  const today = todayInMadagascar();
-  return (result.data || [])
-    .filter(post => post.message && post.permalink_url && isJobPost(post.message))
-    .map(post => ({ post, deadline: parseDeadline(post.message) }))
-    .filter(item => item.deadline && item.deadline >= today)
-    .sort((a, b) => String(b.post.created_time || "").localeCompare(String(a.post.created_time || "")))
-    .slice(0, 10)
-    .map(({ post, deadline }) => {
-      const lines = String(post.message).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-      const title = lines.find(line => /technicien|responsable|agent|vendeur|vendeuse|chauffeur|comptable|maintenance|stage|emploi|recrut/i.test(line)) || lines[0] || "Offre d'emploi";
-      const date = new Date(Date.UTC(Math.floor(deadline / 10000), Math.floor((deadline % 10000) / 100) - 1, deadline % 100));
-      const deadlineLabel = date.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
-      return {
-        title: shorten(title.replace(/^[-•📢📣🟢🔵🟠🟡]+\s*/, ""), 80),
-        subtitle: `Date limite : ${deadlineLabel}`,
-        url: post.permalink_url,
-      };
-    });
+  // The website database is the single source of truth for Messenger offers.
+  // Only real, active, administrator-approved offers with a future deadline
+  // (or no deadline) are returned.
+  const today = new Date(Date.now() + MADAGASCAR_OFFSET_MS).toISOString().slice(0, 10);
+  const query = "acm_job_offers?select=id,title,company,location,deadline,description,required_diploma_text,desired_skills" +
+    "&is_active=eq.true&is_fictional=eq.false&approval_status=eq.approved" +
+    "&or=(deadline.is.null,deadline.gte." + today + ")" +
+    "&order=created_at.desc&limit=10";
+  const rows = await acmDb(query);
+  const site = (process.env.ACM_PUBLIC_SITE_URL || "https://asa-carriere-madagascar.vercel.app").replace(/\\/$/, "");
+  return (rows || []).map(offer => {
+    const deadlineLabel = offer.deadline
+      ? new Date(offer.deadline + "T00:00:00Z").toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" })
+      : "Date limite non précisée";
+    return {
+      title: shorten(offer.title || "Offre d'emploi", 80),
+      subtitle: shorten([offer.company, offer.location, "Date limite : " + deadlineLabel].filter(Boolean).join(" · "), 80),
+      url: site + "/offre.html?id=" + encodeURIComponent(offer.id)
+    };
+  });
 }
 
 function getOption(event) {
