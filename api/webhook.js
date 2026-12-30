@@ -118,7 +118,7 @@ async function fetchActiveOffers() {
     "&or=(deadline.is.null,deadline.gte." + today + ")" +
     "&order=created_at.desc&limit=10";
   const rows = await acmDb(query);
-  const site = (process.env.ACM_PUBLIC_SITE_URL || "https://asa-carriere-madagascar.vercel.app").replace(/\\/$/, "");
+  const site = (process.env.ACM_PUBLIC_SITE_URL || "https://asa-carriere-madagascar.vercel.app").replace(/\/$/, "");
   return (rows || []).map(offer => {
     const deadlineLabel = offer.deadline
       ? new Date(offer.deadline + "T00:00:00Z").toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" })
