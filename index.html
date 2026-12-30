@@ -279,6 +279,14 @@ footer{background:#0c2037;color:#c5d3e1;padding:28px 0}.foot-brand{display:flex;
     const status=document.createElement("span");status.className="service-status verified";status.textContent="OPHAM · période indiquée 19–26/12";
     card.append(title,address,phone,status);pharmacyList.append(card);
    });
+  }else if(province==="toamasina"){
+   pharmacyPeriod.textContent="Consultez la liste de Toamasina directement sur Toky Services. La période et les pharmacies affichées sont actualisées par la source ; appelez avant de vous déplacer.";
+   const card=document.createElement("article");card.className="service-card";
+   const title=document.createElement("h3");title.textContent="Pharmacies de garde · Toamasina";
+   const note=document.createElement("p");note.textContent="Ouvrez la liste mise à jour par Toky Services, avec la période de garde, les adresses et les numéros de téléphone.";
+   const link=document.createElement("a");link.className="btn btn-small";link.href="https://tokyservices.mg/toamasina/pharmacies-de-garde/";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Voir la liste actualisée sur Toky Services";
+   const status=document.createElement("span");status.className="service-status verified";status.textContent="Source externe · mise à jour hebdomadaire";
+   card.append(title,note,link,status);pharmacyList.append(card);
   }else{
    pharmacyPeriod.textContent="Aucune liste datée et confirmée n’est actuellement publiée ici pour "+pharmacyNames[province]+". Nous attendons une confirmation locale avant d’afficher des noms ou numéros.";
    const card=document.createElement("article");card.className="service-card";
