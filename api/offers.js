@@ -14,11 +14,18 @@ async function publicOffers(req, res) {
   try {
     const supabase = createSupabaseServerClient();
     const today = getMadagascarToday();
-    const { data, error } = await supabase.from("acm_job_offers")
+    const offerId = String(req.query?.id || new URL(req.url, `https://${req.headers.host || "localhost"}`).searchParams.get("id") || "").trim();
+    let query = supabase.from("acm_job_offers")
       .select("id,title,company,location,contract_type,deadline,description,required_diploma_text,desired_skills,created_at")
       .eq("is_active", true).eq("is_fictional", false).eq("approval_status", "approved")
-      .or("deadline.is.null,deadline.gte." + today)
-      .order("created_at", { ascending: false }).limit(100);
+      .or("deadline.is.null,deadline.gte." + today);
+    if (offerId) {
+      const { data, error } = await query.eq("id", offerId).maybeSingle();
+      if (error) throw error;
+      if (!data) return res.status(404).json({ error: "Offre introuvable ou expirée" });
+      return res.status(200).json({ success: true, offer: data });
+    }
+    const { data, error } = await query.order("created_at", { ascending: false }).limit(100);
     if (error) throw error;
     return res.status(200).json({ success: true, offers: data || [] });
   } catch (error) {
