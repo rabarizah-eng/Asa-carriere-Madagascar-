@@ -28,7 +28,7 @@ function isValidMetaSignature(rawBody, signature, appSecret) {
 }
 
 const MENU_TEXT =
-  "Miarahaba anao! Tongasoa eto amin'ny Asa & Carrière Madagascar. 😊\nSafidio izay fanampiana ilainao:";
+  "Bonjour 😊 Merci pour votre message !\nBienvenue chez ASA & CARRIÈRE !\n\nTe hanao inona ianao ?\n1. CV + Lettre Pro — 15.000 Ar (vita ao anatin'ny 1 heure aorian'ny fanekena sy fandoavana)\n2. Mitady offre d'emploi — Tana / Tamatave / Diégo\n3. Fanontaniana hafa ?\n\nSoraty 1 na 2 na 3.";
 
 const MENU_ELEMENTS = [
   {
@@ -263,7 +263,7 @@ async function startCvIntake(psid) {
     method: "POST", prefer: "resolution=merge-duplicates,return=representation",
     body: { psid, stage: "full_name", data: {}, updated_at: new Date().toISOString() }
   });
-  await sendMessengerReply(psid, { text: "Tsara! Hanangona tsikelikely ny mombamomba anao izahay. Tsy mamorona CV ho azy ny bot; alefa amin'ny administrateur aloha ny fangatahanao.\\n\\n1/5 — Inona ny anaranao feno? (Soraty ANNULER raha hijanona.)" });
+  await sendMessengerReply(psid, { text: "Tsara! 15.000 Ar ny sarany, ary vita ao anatin'ny 1 heure aorian'ny fanekena sy fanamarinana ny fandoavana. Hanangona tsikelikely ny mombamomba anao izahay. Tsy mamorona CV ho azy ny bot; alefa amin'ny administrateur aloha ny fangatahanao.\\n\\n1/5 — Inona ny anaranao feno? (Soraty ANNULER raha hijanona.)" });
 }
 
 async function continueCvIntake(psid, message) {
@@ -421,7 +421,7 @@ async function handleCvApproval(senderId, payload) {
     const number = process.env.ACM_ORANGE_MONEY_NUMBER;
     const holder = process.env.ACM_ORANGE_MONEY_HOLDER || "Asa & Carrière Madagascar";
     if (number) {
-      await sendMessengerReply(request.psid, { text: "Nekena ny fangatahanao!\\nOrange Money: " + number + "\\nAnarana: " + holder + "\\nAlefaso eto ny porofo fandoavana. Hanamarina izany ny administrateur vao manomboka ny fanamboarana CV + Lettre." });
+      await sendMessengerReply(request.psid, { text: "Nekena ny fangatahanao!\\nSarany: 15.000 Ar\\nOrange Money: " + number + "\\nAnarana: " + holder + "\\nAlefaso eto ny porofo fandoavana. Hanamarina izany ny administrateur vao manomboka ny fanamboarana CV + Lettre (vita ao anatin'ny 1 heure)." });
     } else {
       await sendMessengerReply(request.psid, { text: "Nekena ny fangatahanao! Hifandray aminao ny administrateur handefa ny toromarika momba ny Orange Money." });
     }
