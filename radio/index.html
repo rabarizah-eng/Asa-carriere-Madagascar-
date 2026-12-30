@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="mg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b35">
+<meta name="description" content="ACM Radio — vaovao, asa, torohevitra ary tantaran'ny mozika.">
+<title>ACM Radio | Asa & Carrière Madagascar</title>
+<style>
+:root{color-scheme:dark;--bg:#081225;--panel:#111f3b;--line:#263858;--gold:#f4c66a;--muted:#b6c3d8;--white:#f7f9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#1d3561 0,transparent 38%),var(--bg);color:var(--white);font:16px/1.6 Arial,sans-serif}
+header{padding:28px 18px 18px;text-align:center}header .mark{display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border:1px solid #60769d;border-radius:50%;font-size:25px;color:var(--gold);margin-bottom:10px}
+header h1{font-size:clamp(28px,6vw,46px);line-height:1.1;margin:0}header p{color:var(--muted);margin:10px 0 0}
+main{width:min(920px,calc(100% - 28px));margin:0 auto 36px}
+.hero,.panel{background:linear-gradient(145deg,rgba(24,43,77,.97),rgba(13,27,52,.97));border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 16px 42px #0003}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.clockgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}
+.clock{background:#09162c;border:1px solid var(--line);border-radius:14px;padding:16px}
+.clock span{display:block;color:var(--muted);font-size:13px}.clock strong{display:block;font-size:clamp(26px,5vw,36px);font-variant-numeric:tabular-nums;margin-top:4px}
+.announcement{font-size:clamp(19px,4vw,25px);font-weight:700;margin:18px 0 0;color:var(--gold)}
+h2{font-size:21px;margin:0 0 12px}.programs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.program{background:#09162c;border:1px solid var(--line);border-radius:14px;padding:17px}
+.program .time{color:var(--gold);font-weight:700}.program h3{margin:5px 0;font-size:18px}.program p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.notice{background:#2b281d;border:1px solid #64512d;color:#f8e5b9;padding:13px 15px;border-radius:12px;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:8px 18px 28px}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark" aria-hidden="true">ACM</div>
+  <h1>ACM Radio</h1>
+  <p>Asa &amp; Carrière Madagascar · Vaovao · Fahalalana · Mozika</p>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow">Famantaranandro mivantana</div>
+    <h2>Ora eto Madagasikara sy ora iraisam-pirenena</h2>
+    <div class="clockgrid">
+      <div class="clock"><span>Madagasikara · UTC+3</span><strong id="mg-time">--:--:--</strong><span id="mg-date">Miandry…</span></div>
+      <div class="clock"><span>Ora iraisam-pirenena · UTC</span><strong id="utc-time">--:--:--</strong><span id="utc-date">Miandry…</span></div>
+    </div>
+    <p class="announcement" id="hour-call">ACM Radio, il est neuf heures !</p>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:0">Miova ho azy araka ny famantaranandro ny ora aseho eto. Tsy mbola misy feo mandeha ho azy amin'ity kinova andrana ity.</p>
+  </section>
+  <section class="panel">
+    <div class="eyebrow">Fandaharana</div>
+    <h2>Miara-dia aminao isan'andro</h2>
+    <div class="programs">
+      <article class="program"><div class="time">Isan'ora</div><h3>Filazana ora</h3><p>Ora eto Madagasikara sy UTC, havaozina ho azy isaky ny segondra.</p></article>
+      <article class="program"><div class="time">20h00</div><h3>Nuit douce</h3><p>Hira mampitony sy mampatory, hira malagasy sy vahiny rehefa azo antoka ny fahazoan-dalana.</p></article>
+      <article class="program"><div class="time">Alahady tolakandro</div><h3>ACM Radio Rétro</h3><p>Tantaran'ireo kintan'ny mozika, toy ny Michael Jackson sy Boyz II Men, miaraka amin'ny fanehoan-kevitra sy fahatsiarovana.</p></article>
+      <article class="program"><div class="time">Isan'andro</div><h3>Asa sy fahaiza-manao</h3><p>Torohevitra momba ny CV, entretien, fikarohana asa ary fandrosoana eo amin'ny asa.</p></article>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="eyebrow">Mihaino</div>
+    <h2>Ho avy tsy ho ela</h2>
+    <div class="notice">Mbola omanina ny rakipeo sy ny fampitana mivantana. Havoaka eto ny bokotra fihainoana rehefa vonona ny feo sy ny fahazoan-dalana ilaina.</div>
+  </section>
+</main>
+<footer>© Asa &amp; Carrière Madagascar · ACM Radio</footer>
+<script>
+(function(){
+  const fmt=(zone,opts)=>new Intl.DateTimeFormat('fr-FR',{timeZone:zone,...opts});
+  const timeOpts={hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false};
+  const dateOpts={weekday:'long',day:'2-digit',month:'long',year:'numeric'};
+  const frenchHours=['minuit','une heure','deux heures','trois heures','quatre heures','cinq heures','six heures','sept heures','huit heures','neuf heures','dix heures','onze heures','midi','treize heures','quatorze heures','quinze heures','seize heures','dix-sept heures','dix-huit heures','dix-neuf heures','vingt heures','vingt et une heures','vingt-deux heures','vingt-trois heures'];
+  function tick(){
+    const now=new Date();
+    document.getElementById('mg-time').textContent=fmt('Indian/Antananarivo',timeOpts).format(now);
+    document.getElementById('utc-time').textContent=fmt('UTC',timeOpts).format(now);
+    document.getElementById('mg-date').textContent=fmt('Indian/Antananarivo',dateOpts).format(now);
+    document.getElementById('utc-date').textContent=fmt('UTC',dateOpts).format(now);
+    const h=Number(fmt('Indian/Antananarivo',{hour:'2-digit',hour12:false}).format(now));
+    document.getElementById('hour-call').textContent='ACM Radio, il est '+frenchHours[h]+' !';
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
