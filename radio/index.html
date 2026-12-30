@@ -23,6 +23,12 @@ h2{font-size:21px;margin:0 0 12px}.programs{display:grid;grid-template-columns:r
 .program .time{color:var(--gold);font-weight:700}.program h3{margin:5px 0;font-size:18px}.program p{margin:6px 0 0;color:var(--muted);font-size:14px}
 .notice{background:#2b281d;border:1px solid #64512d;color:#f8e5b9;padding:13px 15px;border-radius:12px;font-size:14px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:8px 18px 28px}
+.player{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#09162c;border:1px solid var(--line);border-radius:16px;padding:16px}
+.player button{border:0;border-radius:999px;background:var(--gold);color:#17213a;font-weight:700;font-size:16px;padding:12px 22px;cursor:pointer}
+.player button:disabled{opacity:.55;cursor:not-allowed}
+.player-copy{min-width:0;flex:1}.player-copy strong{display:block}.player-copy span{color:var(--muted);font-size:13px}
+.player-status{color:#f8e5b9;font-size:13px;margin:12px 0 0}
+
 </style>
 </head>
 <body>
@@ -53,9 +59,17 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:8px 18px 28px
     </div>
   </section>
   <section class="panel">
-    <div class="eyebrow">Mihaino</div>
-    <h2>Ho avy tsy ho ela</h2>
-    <div class="notice">Mbola omanina ny rakipeo sy ny fampitana mivantana. Havoaka eto ny bokotra fihainoana rehefa vonona ny feo sy ny fahazoan-dalana ilaina.</div>
+    <div class="eyebrow">Mihaino mivantana</div>
+    <h2>ACM Radio — Lecteur</h2>
+    <div class="player">
+      <button id="radio-play" type="button">▶ Mihaino</button>
+      <div class="player-copy">
+        <strong>ACM Radio</strong>
+        <span id="radio-state">Miandry ny rohy streaming ofisialy</span>
+      </div>
+      <audio id="radio-audio" preload="none"></audio>
+    </div>
+    <p class="player-status" id="radio-message" role="status">Efa napetraka ny toeran'ny lecteur. Tsy mbola misy feo azo alefa satria mbola tsy manana rohy streaming isika.</p>
   </section>
 </main>
 <footer>© Asa &amp; Carrière Madagascar · ACM Radio</footer>
@@ -75,6 +89,30 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:8px 18px 28px
     document.getElementById('hour-call').textContent='ACM Radio, il est '+frenchHours[h]+' !';
   }
   tick();setInterval(tick,1000);
+
+  // Ampidiro eto ny rohy streaming rehefa voaomana ny serveur radio.
+  const STREAM_URL = '';
+  const audio=document.getElementById('radio-audio');
+  const play=document.getElementById('radio-play');
+  const state=document.getElementById('radio-state');
+  const message=document.getElementById('radio-message');
+  if(STREAM_URL){
+    audio.src=STREAM_URL;
+    state.textContent='Vonona ny hihaino';
+    message.textContent='Tsindrio Mihaino raha te hihaino ny fandaharana.';
+  }
+  play.addEventListener('click',async()=>{
+    if(!STREAM_URL){
+      message.textContent='Mbola tsy misy rohy streaming. Rehefa misy ny serveur radio dia ampifandraisina eto.';
+      return;
+    }
+    try{
+      if(audio.paused){await audio.play();play.textContent='❚❚ Miato';state.textContent='Mandeha mivantana';}
+      else{audio.pause();play.textContent='▶ Mihaino';state.textContent='Niato';}
+    }catch(e){message.textContent='Tsy afaka manomboka ny feo. Hamarino ny rohy streaming.';}
+  });
+  audio.addEventListener('ended',()=>{play.textContent='▶ Mihaino';state.textContent='Tapitra';});
+  audio.addEventListener('error',()=>{play.textContent='▶ Mihaino';state.textContent='Tsy azo ny stream';message.textContent='Tsy tafiditra ny stream. Hamarino ny serveur sy ny rohy.';});
 })();
 </script>
 </body>
