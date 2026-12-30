@@ -16,10 +16,6 @@
     {
       "source": "/api/recruiter-registration",
       "destination": "/api/recruiter-account?mode=registration"
-    },
-    {
-      "source": "/api/advertisements",
-      "destination": "/api/advertisements"
     }
   ]
 }
