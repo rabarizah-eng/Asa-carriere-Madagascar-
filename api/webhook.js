@@ -461,7 +461,7 @@ async function processWebhook(body) {
       if (message.text) {
         tasks.push((async () => {
           const handled = await continueCvIntake(senderId, message.text);
-          if (!handled) { await sendMessengerReply(senderId, { text: MENU_TEXT }); await sendMessengerMenu(senderId); }
+          if (!handled) { await sendMessengerReply(senderId, { text: MENU_TEXT }); }
         })());
       } else if (message.attachments?.length) {
         tasks.push(handlePaymentProof(senderId, message.attachments));
