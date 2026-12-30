@@ -28,7 +28,7 @@ function isValidMetaSignature(rawBody, signature, appSecret) {
 }
 
 const MENU_TEXT =
-  "Bonjour 😊 Merci pour votre message !\nBienvenue chez ASA & CARRIÈRE !\n\nTe hanao inona ianao ?\n1. CV + Lettre Pro — 15.000 Ar (vita ao anatin'ny 1 heure aorian'ny fanekena sy fandoavana)\n2. Mitady offre d'emploi — Tana / Tamatave / Diégo\n3. Fanontaniana hafa ?\n\nSoraty 1 na 2 na 3.";
+  "Bonjour 😊 Merci pour votre message !\\nBienvenue chez ASA & CARRIÈRE !\\n\\nTe hanao inona ianao ?\\n1. CV Pro — 5.000 Ar\\n2. Lettre de motivation — 5.000 Ar\\n3. Pack CV + Lettre — 8.000 Ar\\n4. Mitady offre d'emploi — Tana / Tamatave / Diégo\\n5. Fanontaniana hafa ?\\n\\nSoraty 1, 2, 3, 4 na 5.";
 
 const MENU_ELEMENTS = [
   {
@@ -159,8 +159,10 @@ function getOption(event) {
     .replace(/[!?.,;:]+$/g, "")
     .replace(/\s+/g, " ");
 
-  // Numbered text menu: 1 = CV, 2 = active job offers, 3 = other questions.
-  if (text === "1" || /^(1|1[.) -]? ?(?:cv|lettre))\b/.test(text)) return "cv";
+  // Numbered menu: 1 = CV, 2 = letter, 3 = bundle, 4 = offers, 5 = other.
+  if (text === "1" || /^(1|1[.) -]? ?cv)\b/.test(text)) return "cv";
+  if (text === "2" || /^(2|2[.) -]? ?(?:lettre|motivation))\b/.test(text)) return "letter";
+  if (text === "3" || /^(3|3[.) -]? ?(?:pack|cv\s*\+\s*lettre))\b/.test(text)) return "pack";
 
   // Requests for currently active job offers, including natural French/Malagasy wording.
   if (
@@ -168,10 +170,10 @@ function getOption(event) {
     /\b(offres?\s+d.?emploi\s+(?:actifs?|actives?|disponibles?))\b/.test(text) ||
     /\b(asa\s+(?:mbola\s+)?disponible)\b/.test(text) ||
     /\b(hijery|jereo|asehoy|alefaso)\s+(?:ny\s+)?offres?\b/.test(text) ||
-    /^(2|2[.) -]? ?(?:offre|emploi|asa))\b/.test(text)
+    /^(4|4[.) -]? ?(?:offre|emploi|asa))\b/.test(text)
   ) return "jobs";
 
-  if (text === "3" || /^(3|3[.) -]? ?(?:fanontaniana|question|autre))\b/.test(text)) return "other";
+  if (text === "5" || /^(5|5[.) -]? ?(?:fanontaniana|question|autre))\b/.test(text)) return "other";
   return null;
 }
 
@@ -258,12 +260,18 @@ async function acmDb(path, options = {}) {
   return text ? JSON.parse(text) : [];
 }
 
-async function startCvIntake(psid) {
+async function startCvIntake(psid, serviceType) {
+  const services = {
+    cv: { label: "CV Pro", price: 5000 },
+    letter: { label: "Lettre de motivation", price: 5000 },
+    pack: { label: "Pack CV + Lettre", price: 8000 }
+  };
+  const service = services[serviceType] || services.pack;
   await acmDb("acm_messenger_sessions?on_conflict=psid", {
     method: "POST", prefer: "resolution=merge-duplicates,return=representation",
-    body: { psid, stage: "full_name", data: {}, updated_at: new Date().toISOString() }
+    body: { psid, stage: "full_name", data: { service_type: serviceType }, updated_at: new Date().toISOString() }
   });
-  await sendMessengerReply(psid, { text: "Tsara! 15.000 Ar ny sarany, ary vita ao anatin'ny 1 heure aorian'ny fanekena sy fanamarinana ny fandoavana. Hanangona tsikelikely ny mombamomba anao izahay. Tsy mamorona CV ho azy ny bot; alefa amin'ny administrateur aloha ny fangatahanao.\\n\\n1/5 — Inona ny anaranao feno? (Soraty ANNULER raha hijanona.)" });
+  await sendMessengerReply(psid, { text: "Tsara! Serivisy: " + service.label + "\\nSarany: " + service.price.toLocaleString("fr-FR") + " Ar.\\nHanangona tsikelikely ny mombamomba anao izahay. Tsy mamorona CV/LM ho azy ny bot; alefa amin'ny administrateur aloha ny fangatahanao. Rehefa nekena sy voamarina ny fandoavana vao manomboka ny asa.\\n\\n1/5 — Inona ny anaranao feno? (Soraty ANNULER raha hijanona.)" });
 }
 
 async function continueCvIntake(psid, message) {
@@ -288,7 +296,7 @@ async function continueCvIntake(psid, message) {
     data.notes = /^(tsia|non|aucun)$/i.test(value) ? "" : value;
     const saved = await acmDb("acm_cv_requests", { method: "POST", body: {
       psid: psid, full_name: data.full_name, email: /^(tsy manana|non|aucun)$/i.test(data.email || "") ? null : (data.email || null),
-      phone: data.phone, desired_position: data.desired_position, notes: data.notes, status: "pending_admin"
+      phone: data.phone, desired_position: data.desired_position, notes: ("Service: " + (data.service_type || "pack") + "\\n" + data.notes).trim(), status: "pending_admin"
     }});
     await acmDb("acm_messenger_sessions?psid=eq." + encodeURIComponent(psid), { method: "DELETE" });
     await sendMessengerReply(psid, { text: "Voaray ny fangatahanao! Miandry ny fanekena avy amin'ny administrateur izy izao. Aza mandoa vola aloha." });
@@ -297,7 +305,7 @@ async function continueCvIntake(psid, message) {
       const r = saved[0];
       await sendMessengerReply(admin, { attachment: { type: "template", payload: {
         template_type: "button",
-        text: "FANGATAHANA CV + LETTRE #" + r.id + "\\nAnarana: " + data.full_name + "\\nEmail: " + (data.email || "Tsy misy") + "\\nTéléphone: " + data.phone + "\\nAsa kendrena: " + data.desired_position + "\\nFanamarihana: " + (data.notes || "Tsy misy"),
+        text: "FANGATAHANA " + (data.service_type || "pack").toUpperCase() + " #" + r.id + "\\nAnarana: " + data.full_name + "\\nEmail: " + (data.email || "Tsy misy") + "\\nTéléphone: " + data.phone + "\\nAsa kendrena: " + data.desired_position + "\\nFanamarihana: " + (data.notes || "Tsy misy"),
         buttons: [
           { type: "postback", title: "ACCEPTER", payload: "ACM_CV_APPROVE:" + r.id },
           { type: "postback", title: "REFUSER", payload: "ACM_CV_REJECT:" + r.id }
@@ -420,8 +428,13 @@ async function handleCvApproval(senderId, payload) {
     await acmDb("acm_cv_requests?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { status: "awaiting_payment", reviewed_at: new Date().toISOString() } });
     const number = process.env.ACM_ORANGE_MONEY_NUMBER;
     const holder = process.env.ACM_ORANGE_MONEY_HOLDER || "Asa & Carrière Madagascar";
+    const serviceMatch = String(request.notes || "").match(/Service:\\s*(cv|letter|pack)/i);
+    const serviceType = serviceMatch ? serviceMatch[1].toLowerCase() : "pack";
+    const servicePrices = { cv: 5000, letter: 5000, pack: 8000 };
+    const serviceLabels = { cv: "CV Pro", letter: "Lettre de motivation", pack: "Pack CV + Lettre" };
+    const amount = servicePrices[serviceType];
     if (number) {
-      await sendMessengerReply(request.psid, { text: "Nekena ny fangatahanao!\\nSarany: 15.000 Ar\\nOrange Money: " + number + "\\nAnarana: " + holder + "\\nAlefaso eto ny porofo fandoavana. Hanamarina izany ny administrateur vao manomboka ny fanamboarana CV + Lettre (vita ao anatin'ny 1 heure)." });
+      await sendMessengerReply(request.psid, { text: "Nekena ny fangatahanao!\\nSerivisy: " + serviceLabels[serviceType] + "\\nSarany: " + amount.toLocaleString("fr-FR") + " Ar\\nOrange Money: " + number + "\\nAnarana: " + holder + "\\nAlefaso eto ny porofo fandoavana. Hanamarina izany ny administrateur vao manomboka ny fikarakarana (vita ao anatin'ny 1 heure aorian'ny fanamarinana)." });
     } else {
       await sendMessengerReply(request.psid, { text: "Nekena ny fangatahanao! Hifandray aminao ny administrateur handefa ny toromarika momba ny Orange Money." });
     }
@@ -447,8 +460,8 @@ async function processWebhook(body) {
         tasks.push(sendJobsReply(senderId));
         continue;
       }
-      if (option === "cv") {
-        tasks.push(startCvIntake(senderId));
+      if (option === "cv" || option === "letter" || option === "pack") {
+        tasks.push(startCvIntake(senderId, option));
         continue;
       }
       if (option) {
