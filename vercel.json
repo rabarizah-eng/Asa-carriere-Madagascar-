@@ -6,6 +6,10 @@
       "destination": "/api/visit-stats?route=config"
     },
     {
+      "source": "/api/advertisements",
+      "destination": "/api/visit-stats?route=ads"
+    },
+    {
       "source": "/api/webhook",
       "destination": "/api/messenger-webhook"
     },
