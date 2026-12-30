@@ -156,7 +156,7 @@ footer{background:#0c2037;color:#c5d3e1;padding:28px 0}.foot-brand{display:flex;
   const now=new Date();
   timeEl.textContent=new Intl.DateTimeFormat("fr-FR",{timeZone:tz,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);
   dateEl.textContent=new Intl.DateTimeFormat("fr-FR",{timeZone:tz,weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
-  document.getElementById("year").textContent=new Intl.DateTimeFormat("en",{timeZone:tz,year:"numeric"}).format(now);
+  const yearEl=document.getElementById("year");if(yearEl)yearEl.textContent=new Intl.DateTimeFormat("en",{timeZone:tz,year:"numeric"}).format(now);
  }
  function describe(code){
   if(code===0)return ["Ciel dégagé","☀"];
