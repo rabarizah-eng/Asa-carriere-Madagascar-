@@ -24,6 +24,12 @@ h2{font-size:21px;margin:0 0 12px}.programs{display:grid;grid-template-columns:r
 .notice{background:#2b281d;border:1px solid #64512d;color:#f8e5b9;padding:13px 15px;border-radius:12px;font-size:14px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:8px 18px 28px}
 .player{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#09162c;border:1px solid var(--line);border-radius:16px;padding:16px}
+
+.show-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.show-track{background:#09162c;border:1px solid var(--line);border-radius:12px;padding:13px}
+.show-track strong{display:block}.show-track span{color:var(--muted);font-size:13px}
+.show-tag{display:inline-block;color:var(--gold);font-size:12px;font-weight:700;margin-bottom:5px}
+
 .player button{border:0;border-radius:999px;background:var(--gold);color:#17213a;font-weight:700;font-size:16px;padding:12px 22px;cursor:pointer}
 .player button:disabled{opacity:.55;cursor:not-allowed}
 .player-copy{min-width:0;flex:1}.player-copy strong{display:block}.player-copy span{color:var(--muted);font-size:13px}
@@ -59,6 +65,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:8px 18px 28px
       <article class="program"><div class="time">Isan'andro</div><h3>Asa sy fahaiza-manao</h3><p>Torohevitra momba ny CV, entretien, fikarohana asa ary fandrosoana eo amin'ny asa.</p></article>
     </div>
   </section>
+  <section class="panel" id="retro-tropical-show">
+    <div class="eyebrow">Émission spéciale · 31 décembre &amp; 1er janvier</div>
+    <h2>Rétro Tropical Show 2026</h2>
+    <p style="color:var(--muted)">Manomboka amin'ny 04h00 · Zouk rétro · Tropical · Compas · Zouk Love</p>
+    <div class="show-list" id="retro-track-list"></div>
+    <p class="notice" style="margin-top:14px">Playlist voaomana ho an'ny fandaharana. Tsy mbola mandeha ho azy ny hira: mbola mila rohy audio azo ampiasaina sy loharano nahazoana alalana ny lecteur.</p>
+  </section>
   <section class="panel">
     <div class="eyebrow">Mihaino mivantana</div>
     <h2>ACM Radio — Lecteur</h2>
@@ -90,6 +103,26 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:8px 18px 28px
     document.getElementById('hour-call').textContent='ACM Radio, il est '+frenchHours[h]+' !';
   }
   tick();setInterval(tick,1000);
+
+  const retroTracks = [
+    ["Zouk la sé sèl médikaman nou ni","Kassav'","Zouk rétro"],
+    ["Maldòn","Zouk Machine","Tropical"],
+    ["Siwo","Jocelyne Béroard","Zouk Love"],
+    ["West Indies","Patrick Saint-Éloi","Zouk rétro"],
+    ["Syé bwa","Kassav'","Tropical"],
+    ["Sové Lanmou","Zouk Machine","Zouk Love"],
+    ["Lanmou","Tanya St-Val","Zouk Love"],
+    ["La Klé","Edith Lefel","Zouk rétro"]
+  ];
+  const trackList=document.getElementById('retro-track-list');
+  retroTracks.forEach((track,index)=>{
+    const item=document.createElement('article');
+    item.className='show-track';
+    const tag=document.createElement('span');tag.className='show-tag';tag.textContent=String(index+1).padStart(2,'0')+' · '+track[2];
+    const title=document.createElement('strong');title.textContent=track[0];
+    const artist=document.createElement('span');artist.textContent=track[1];
+    item.append(tag,title,artist);trackList.appendChild(item);
+  });
 
   // Ampidiro eto ny rohy streaming rehefa voaomana ny serveur radio.
   const STREAM_URL = '';
