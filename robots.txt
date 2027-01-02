@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+Disallow: /espace-candidat.html
+Disallow: /espace-recruteur.html
+
+Sitemap: https://asa-carriere-madagascar.vercel.app/sitemap.xml
